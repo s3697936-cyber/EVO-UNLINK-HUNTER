@@ -37,7 +37,7 @@ Windows users can create a venv with `py -m venv .venv` and activate `.venv\Scri
 Logout, cache clearing, UI changes, or a missing button are not proof of unlinking. A positive result requires independent, authorized server-side evidence. If unavailable, record unknown. A manually declared evidence source is not independently verified by this tool.
 
 ## Platforms
-The Python core is cross-platform: Linux/Kali, Windows, and macOS. ADB can communicate with physical Android devices and emulators after the user approves debugging. Device discovery and metadata queries are read-only.
+The Python core is cross-platform: Linux/Kali, Windows, and macOS. ADB can communicate with physical Android devices and emulators after the user approves debugging. Device discovery and metadata queries are read-only. See `docs/PLATFORMS.md` for setup instructions.
 
 ## Status
 This is an initial assessment foundation. It does not contain a COD Mobile-specific server API integration; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
