@@ -9,6 +9,8 @@ def decompile_apk(apk_path, output_dir, timeout=180):
     """Decompile APK to a new local directory; never executes or modifies the APK."""
     apk = Path(apk_path).expanduser().resolve()
     output = Path(output_dir).expanduser().resolve()
+    if not isinstance(timeout, int) or isinstance(timeout, bool) or not 1 <= timeout <= 1800:
+        raise ValueError("timeout must be an integer between 1 and 1800 seconds.")
     if not apk.is_file():
         raise FileNotFoundError(apk)
     if not zipfile.is_zipfile(apk):
@@ -20,8 +22,6 @@ def decompile_apk(apk_path, output_dir, timeout=180):
     executable = shutil.which("jadx")
     if not executable:
         raise RuntimeError("jadx not found. Install JADX and ensure it is on PATH.")
-    if not isinstance(timeout, int) or timeout < 1 or timeout > 1800:
-        raise ValueError("timeout must be an integer between 1 and 1800 seconds.")
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
         result = subprocess.run(
