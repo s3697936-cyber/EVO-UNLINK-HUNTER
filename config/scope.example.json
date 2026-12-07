@@ -1,0 +1,35 @@
+{
+  "project": "EVØ UNLINK HUNTER",
+  "case_id": "CASE-001",
+  "environment": "test",
+  "test_only": true,
+  "authorization_reference": "LOCAL-REFERENCE-ONLY",
+  "assets": [
+    {
+      "type": "application",
+      "identifier": "com.activision.callofduty.shooter",
+      "owner": "test-account-owner",
+      "notes": "Only analyze a legally obtained test build and account in scope."
+    }
+  ],
+  "accounts": [
+    {
+      "alias": "CODM-TEST-01",
+      "owner_confirmed": true,
+      "notes": "Do not put emails, passwords, tokens, or player IDs here."
+    }
+  ],
+  "allowed_activities": [
+    "static_apk_analysis",
+    "read_only_device_inventory",
+    "manual_ui_observation",
+    "evidence_integrity"
+  ],
+  "excluded_activities": [
+    "credential_or_token_extraction",
+    "session_hijacking",
+    "unauthorized_account_access",
+    "production_account_modification",
+    "service_disruption"
+  ]
+}
