@@ -126,6 +126,9 @@ def export_codm_global_apks(serial, output_dir, package_name=_CODM_GLOBAL_PACKAG
         raise ValueError("An explicit ADB serial is required to select one device.")
     if package_name != _CODM_GLOBAL_PACKAGE:
         raise ValueError("APK export is restricted to the scoped CODM Global package.")
+    target_dir = Path(output_dir)
+    if target_dir.exists():
+        raise ValueError("Output directory already exists; choose a new empty path.")
     executable = shutil.which("adb")
     if not executable:
         raise RuntimeError("adb not found. Install Android SDK Platform Tools.")
@@ -146,9 +149,6 @@ def export_codm_global_apks(serial, output_dir, package_name=_CODM_GLOBAL_PACKAG
     if not remote_paths:
         raise RuntimeError("CODM Global is not installed on the selected device.")
 
-    target_dir = Path(output_dir)
-    if target_dir.exists():
-        raise ValueError("Output directory already exists; choose a new empty path.")
     target_dir.mkdir(parents=True, exist_ok=False)
     files = []
     try:
