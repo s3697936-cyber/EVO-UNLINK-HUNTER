@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from . import __version__, adb, apk, evidence, observations, scope, verification
+from . import __version__, adb, apk, evidence, observations, scope, verification, report
 
 def write_json(data, output):
     rendered = json.dumps(data, ensure_ascii=False, indent=2)
@@ -41,6 +41,11 @@ def build_parser():
     p = commands.add_parser("hash-evidence")
     p.add_argument("directory")
     p.add_argument("--out", default="evidence/manifest.json")
+    p = commands.add_parser("report")
+    p.add_argument("--scope", required=True)
+    p.add_argument("--observations")
+    p.add_argument("--verification")
+    p.add_argument("--out", default="reports/assessment.json")
     return parser
 
 def main():
@@ -62,6 +67,8 @@ def main():
         elif args.command == "hash-evidence":
             manifest = evidence.build_manifest(args.directory, args.out)
             print(f"Hashed {len(manifest['files'])} file(s) -> {args.out}")
+        elif args.command == "report":
+            write_json(report.build_report(args.scope, args.observations, args.verification), args.out)
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
