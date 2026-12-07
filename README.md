@@ -24,10 +24,15 @@ This is an evidence and analysis workbench. It does not implement authentication
 
 The `analyze-jadx` command accepts a completed JADX output directory and reads only its decoded textual manifest and Java source files. It does not execute app code, inspect local credential/session stores, or extract secrets. Exported components and permissions are review leads only; they are not vulnerabilities by themselves. Binary Android XML that has not been decoded is not supported by this command.
 
-## Local diagnostics\n\nRun `evo-unlink doctor` to check the Python runtime and whether ADB/JADX are available on PATH. This does not connect to an Android device.\n\n## Quick start
+## Local diagnostics
+
+Run `evo-unlink doctor` to check the Python runtime and whether ADB/JADX are available on PATH. This does not connect to an Android device.
+
+## Quick start
 1. Create a virtual environment and install: `python -m pip install -e ".[dev]"`
 2. Copy `config/scope.example.json` to `scope.json` and edit its test-account aliases and scoped assets.
-3. Run: `evo-unlink doctor` to check local prerequisites.\n4. Run: `evo-unlink validate-scope scope.json`
+3. Run: `evo-unlink doctor` to check local prerequisites.
+4. Run: `evo-unlink validate-scope scope.json`
 5. Run: `evo-unlink apk-inventory /path/to/test.apk --out evidence/apk-inventory.json`
 6. Run static decompilation: `evo-unlink jadx-decompile /path/to/test.apk --out-dir analysis/jadx`
 7. Analyze completed JADX output: `evo-unlink analyze-jadx analysis/jadx --out evidence/static-analysis.json`.
