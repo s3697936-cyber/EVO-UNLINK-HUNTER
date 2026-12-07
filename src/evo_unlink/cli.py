@@ -40,6 +40,7 @@ def build_parser():
     p.add_argument("--out")
 
     p = commands.add_parser("adb-devices")
+    p.add_argument("--package", help="Optional Android package name for installed/version metadata.")
     p.add_argument("--out")
 
     p = commands.add_parser("observe")
@@ -83,7 +84,7 @@ def main():
         elif args.command == "jadx-decompile":
             write_json(jadx.decompile_apk(args.apk_file, args.out_dir, args.timeout), args.out)
         elif args.command == "adb-devices":
-            write_json(adb.inventory_devices(), args.out)
+            write_json(adb.inventory_devices(args.package), args.out)
         elif args.command == "observe":
             record = observations.append_observation(
                 args.out, args.case, args.kind, args.note, args.evidence
