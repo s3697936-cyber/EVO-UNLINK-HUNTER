@@ -12,7 +12,7 @@ def write_json(data, output):
     if output:
         target = Path(output)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(rendered + "\n", encoding="utf-8")
+        target.write_text(rendered + "\\n", encoding="utf-8")
         print(f"Wrote {target}")
     else:
         print(rendered)
@@ -49,6 +49,10 @@ def build_parser():
     p = commands.add_parser("adb-devices")
     p.add_argument("--package", help="Optional Android package name for installed/version metadata.")
     p.add_argument("--out")
+
+    p = commands.add_parser("adb-export-codm-global", help="Copy CODM Global base/split APKs from one selected device")
+    p.add_argument("--serial", required=True, help="Exact ADB serial shown by adb devices -l")
+    p.add_argument("--out-dir", required=True, help="New directory; existing paths are never overwritten")
 
     p = commands.add_parser("observe")
     p.add_argument("--case", required=True)
@@ -97,6 +101,11 @@ def main():
             write_json(static_analysis.analyze_jadx_output(args.project_dir), args.out)
         elif args.command == "adb-devices":
             write_json(adb.inventory_devices(args.package), args.out)
+        elif args.command == "adb-export-codm-global":
+            write_json(
+                adb.export_codm_global_apks(args.serial, args.out_dir),
+                str(Path(args.out_dir) / "export-manifest.json"),
+            )
         elif args.command == "observe":
             record = observations.append_observation(
                 args.out, args.case, args.kind, args.note, args.evidence
