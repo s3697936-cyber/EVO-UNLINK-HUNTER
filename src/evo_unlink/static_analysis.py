@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 _ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
-_CLASS_RE = re.compile(r"^\\s*(?:public\\s+|protected\\s+|private\\s+)?(?:abstract\\s+|final\\s+)?class\\s+([A-Za-z_$][\\w$]*)", re.MULTILINE)
+_CLASS_RE = re.compile(r"^\s*(?:public\s+|protected\s+|private\s+)?(?:abstract\s+|final\s+)?class\s+([A-Za-z_$][\w$]*)", re.MULTILINE)
 _MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 _MAX_SOURCE_FILES = 100_000
 
