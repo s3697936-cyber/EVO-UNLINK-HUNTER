@@ -8,10 +8,11 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Validate a test-only scope before analysis.
 - Inventory APK archive contents and calculate SHA-256 hashes without modifying the APK.
 - Run JADX locally for static APK decompilation into a new output directory (the APK is not executed or modified).
-- Discover Android devices/emulators through read-only ADB commands.
+- Discover Android devices/emulators through read-only ADB commands, recording Android build metadata without retaining raw device serials.
+- Optionally check whether a specified Android package is installed and record its version metadata.
 - Record timestamped observations.
 - Build a SHA-256 evidence manifest.
-- Record server-side verification separately from UI/logout observations.
+- Record operator-declared server evidence separately from independently verified state. This tool does not independently validate a server-side unlink.
 
 ## Requirements
 - Python 3.11+
@@ -24,18 +25,19 @@ This is an evidence and analysis workbench. It does not implement authentication
 3. Run: `evo-unlink validate-scope scope.json`
 4. Run: `evo-unlink apk-inventory /path/to/test.apk --out evidence/apk-inventory.json`
 5. Run static decompilation: `evo-unlink jadx-decompile /path/to/test.apk --out-dir analysis/jadx`
-6. Run: `evo-unlink adb-devices --out evidence/adb-devices.json`
-7. Record observations with the `observe` command.
-8. Hash the evidence directory with `hash-evidence`.
-9. Generate a report with: `evo-unlink report --scope scope.json --observations evidence/observations.jsonl --verification evidence/verification.json`.
+6. Discover Android devices: `evo-unlink adb-devices --out evidence/adb-devices.json`
+7. Optionally inspect installed CODM package metadata: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/codm-package.json`
+8. Record observations with the `observe` command.
+9. Hash the evidence directory with `hash-evidence`.
+10. Generate a report with: `evo-unlink report --scope scope.json --observations evidence/observations.jsonl --verification evidence/verification.json`.
 
 Windows users can create a venv with `py -m venv .venv` and activate `.venv\Scripts\Activate.ps1`.
 
 ## Interpretation rule
-Logout, cache clearing, UI changes, or a missing button are not proof of unlinking. A positive result requires independent, authorized server-side evidence. If unavailable, record unknown.
+Logout, cache clearing, UI changes, or a missing button are not proof of unlinking. A positive result requires independent, authorized server-side evidence. If unavailable, record unknown. A manually declared evidence source is not independently verified by this tool.
 
 ## Platforms
-The Python core is cross-platform: Linux/Kali, Windows, and macOS. ADB can communicate with physical Android devices and emulators after the user approves debugging. Device discovery is read-only.
+The Python core is cross-platform: Linux/Kali, Windows, and macOS. ADB can communicate with physical Android devices and emulators after the user approves debugging. Device discovery and metadata queries are read-only.
 
 ## Status
 This is an initial assessment foundation. It does not contain a COD Mobile-specific server API integration; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
