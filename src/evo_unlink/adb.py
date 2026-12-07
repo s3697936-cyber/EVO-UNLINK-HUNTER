@@ -1,11 +1,14 @@
-"""Read-only ADB inventory for connected Android devices and emulators."""
+"""Read-only ADB inventory and scoped APK export for Android devices/emulators."""
 import hashlib
+import json
 import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
+from pathlib import Path
 
-_PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$")
+_CODM_GLOBAL_PACKAGE = "com.activision.callofduty.shooter"
+_PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+$")
 
 
 def _run_adb(executable, serial, *arguments, timeout=8):
@@ -42,7 +45,7 @@ def _package_info(executable, serial, package_name):
             if version_name is None and line.startswith("versionName="):
                 version_name = line.split("=", 1)[1].strip()
             if version_code is None and "versionCode=" in line:
-                match = re.search(r"versionCode=(\d+)", line)
+                match = re.search(r"versionCode=(\\d+)", line)
                 if match:
                     version_code = int(match.group(1))
             if version_name is not None and version_code is not None:
@@ -113,3 +116,76 @@ def inventory_devices(package_name=None):
         "read_only": True,
         "note": "Raw device serials are not stored; package metadata is queried only when requested.",
     }
+
+
+def export_codm_global_apks(serial, output_dir, package_name=_CODM_GLOBAL_PACKAGE):
+    """Copy installed CODM Global APK splits from one explicitly selected device."""
+    if not isinstance(serial, str) or not serial.strip():
+        raise ValueError("An explicit ADB serial is required to select one device.")
+    if package_name != _CODM_GLOBAL_PACKAGE:
+        raise ValueError("APK export is restricted to the scoped CODM Global package.")
+    executable = shutil.which("adb")
+    if not executable:
+        raise RuntimeError("adb not found. Install Android SDK Platform Tools.")
+
+    paths_result = _run_adb(executable, serial, "shell", "pm", "path", package_name)
+    if paths_result.returncode:
+        raise RuntimeError(paths_result.stderr.strip() or "Unable to query installed package paths.")
+    remote_paths = []
+    for line in paths_result.stdout.splitlines():
+        value = line.strip()
+        if not value.startswith("package:"):
+            continue
+        remote = value[len("package:"):]
+        name = Path(remote).name
+        if not remote.startswith("/data/app/") or not name.endswith(".apk") or name in {"", ".", ".."}:
+            raise RuntimeError("Device returned an unexpected APK path; export was refused.")
+        remote_paths.append((remote, name))
+    if not remote_paths:
+        raise RuntimeError("CODM Global is not installed on the selected device.")
+
+    target_dir = Path(output_dir)
+    if target_dir.exists():
+        raise ValueError("Output directory already exists; choose a new empty path.")
+    target_dir.mkdir(parents=True, exist_ok=False)
+    files = []
+    try:
+        for remote, name in remote_paths:
+            target = target_dir / name
+            if target.exists():
+                raise RuntimeError("Duplicate APK split filename returned by device.")
+            pulled = subprocess.run(
+                [executable, "-s", serial, "pull", remote, str(target)],
+                capture_output=True,
+                text=True,
+                timeout=90,
+                check=False,
+            )
+            if pulled.returncode or not target.is_file() or target.stat().st_size == 0:
+                raise RuntimeError(pulled.stderr.strip() or f"Failed to copy {name}.")
+            digest = hashlib.sha256()
+            with target.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            files.append({
+                "file": name,
+                "size_bytes": target.stat().st_size,
+                "sha256": digest.hexdigest(),
+            })
+        manifest = {
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "package_name": package_name,
+            "device_serial_sha256_prefix": hashlib.sha256(serial.encode("utf-8")).hexdigest()[:16],
+            "files": files,
+            "source": "installed package paths reported by Android Package Manager",
+            "device_modified": False,
+            "account_data_accessed": False,
+        }
+        (target_dir / "export-manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        return manifest
+    except Exception:
+        shutil.rmtree(target_dir, ignore_errors=True)
+        raise
