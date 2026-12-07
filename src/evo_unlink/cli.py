@@ -1,0 +1,70 @@
+"""Command-line interface."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from . import __version__, adb, apk, evidence, observations, scope, verification
+
+def write_json(data, output):
+    rendered = json.dumps(data, ensure_ascii=False, indent=2)
+    if output:
+        target = Path(output)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rendered + "\\n", encoding="utf-8")
+        print(f"Wrote {target}")
+    else:
+        print(rendered)
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="evo-unlink", description="Authorized Android assessment toolkit")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    commands = parser.add_subparsers(dest="command", required=True)
+    p = commands.add_parser("validate-scope")
+    p.add_argument("scope_file")
+    p = commands.add_parser("apk-inventory")
+    p.add_argument("apk_file")
+    p.add_argument("--out")
+    p = commands.add_parser("adb-devices")
+    p.add_argument("--out")
+    p = commands.add_parser("observe")
+    p.add_argument("--case", required=True)
+    p.add_argument("--kind", required=True, choices=sorted(observations.ALLOWED_KINDS))
+    p.add_argument("--note", required=True)
+    p.add_argument("--evidence", action="append", default=[])
+    p.add_argument("--out", default="evidence/observations.jsonl")
+    p = commands.add_parser("verify")
+    p.add_argument("--case", required=True)
+    p.add_argument("--ui-state", required=True)
+    p.add_argument("--server-state", choices=sorted(verification.VALID_SERVER_STATES), default="unknown")
+    p.add_argument("--server-source", default="")
+    p.add_argument("--out")
+    p = commands.add_parser("hash-evidence")
+    p.add_argument("directory")
+    p.add_argument("--out", default="evidence/manifest.json")
+    return parser
+
+def main():
+    args = build_parser().parse_args()
+    try:
+        if args.command == "validate-scope":
+            data = scope.load_scope(args.scope_file)
+            print(f"Scope valid: {data['case_id']} ({len(data['assets'])} asset(s))")
+        elif args.command == "apk-inventory":
+            write_json(apk.inventory_apk(args.apk_file), args.out)
+        elif args.command == "adb-devices":
+            write_json(adb.inventory_devices(), args.out)
+        elif args.command == "observe":
+            record = observations.append_observation(args.out, args.case, args.kind, args.note, args.evidence)
+            print(json.dumps(record, ensure_ascii=False, indent=2))
+        elif args.command == "verify":
+            result = verification.make_verification(args.case, args.ui_state, args.server_state, args.server_source)
+            write_json(result, args.out)
+        elif args.command == "hash-evidence":
+            manifest = evidence.build_manifest(args.directory, args.out)
+            print(f"Hashed {len(manifest['files'])} file(s) -> {args.out}")
+    except (ValueError, RuntimeError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+
+if __name__ == "__main__":
+    main()
