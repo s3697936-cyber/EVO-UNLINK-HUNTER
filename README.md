@@ -9,6 +9,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Inventory APK archive contents and calculate SHA-256 hashes without modifying the APK; enforce entry-count, uncompressed-size, and compression-ratio limits.
 - Run JADX locally for static APK decompilation into a new output directory (the APK is not executed or modified).
 - Analyze decoded JADX output: package/version metadata, declared permissions, app components, exported flags, intent-filter presence, and a bounded source/class inventory.
+- Summarize HAR traffic offline using exact hostname allowlists; output includes request metadata only and omits header, cookie, query-secret, and body values.
 - Discover Android devices/emulators through read-only ADB commands, recording Android build metadata without retaining raw device serials.
 - Optionally check whether a specified Android package is installed and record its version metadata.
 - Export only CODM Global's installed base/split APK files from one explicitly selected device; hash each copied APK and refuse to overwrite an existing output directory.
