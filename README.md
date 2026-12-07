@@ -29,7 +29,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 7. Optionally inspect installed CODM package metadata: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/codm-package.json`
 8. Record observations with the `observe` command.
 9. Hash the evidence directory with `hash-evidence`.
-10. Generate a report with: `evo-unlink report --scope scope.json --observations evidence/observations.jsonl --verification evidence/verification.json`.
+10. Generate JSON: `evo-unlink report --scope scope.json --observations evidence/observations.jsonl --verification evidence/verification.json`. For a browser-viewable HTML report, add `--format html --out reports/assessment.html`.
 
 Windows users can create a venv with `py -m venv .venv` and activate `.venv\Scripts\Activate.ps1`.
 
