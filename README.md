@@ -4,6 +4,13 @@ Local-first toolkit for authorized Android account-link security assessments.
 
 This is an evidence and analysis workbench. It does not implement authentication bypasses, credential extraction, token theft, session hijacking, or automated changes to production account links.
 
+## Documentation
+
+- **[Complete cross-platform user guide](docs/USER_GUIDE.md)** — Windows 10/11 (PowerShell and CMD), Kali, Ubuntu/Debian, macOS, physical Android, Android Emulator, setup, troubleshooting, and evidence handling.
+- [Platform-specific setup](docs/PLATFORMS.md)
+- [CODM Global test plan](docs/TEST_PLAN_CODM_GLOBAL.md)
+- [Safety boundaries](docs/SAFETY.md)
+
 ## Capabilities
 - Validate a test-only scope before analysis.
 - Inventory APK archive contents and calculate SHA-256 hashes without modifying the APK; enforce entry-count, uncompressed-size, and compression-ratio limits.
