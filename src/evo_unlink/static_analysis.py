@@ -1,0 +1,111 @@
+"""Bounded, read-only inventory of JADX's decoded Android project output.
+
+This module parses only the decoded text manifest and inventories source files.
+It does not execute app code, inspect credential stores, or extract secrets.
+"""
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+_ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+_CLASS_RE = re.compile(r"^\\s*(?:public\\s+|protected\\s+|private\\s+)?(?:abstract\\s+|final\\s+)?class\\s+([A-Za-z_$][\\w$]*)", re.MULTILINE)
+_MAX_MANIFEST_BYTES = 2 * 1024 * 1024
+_MAX_SOURCE_FILES = 100_000
+
+
+def _android_attr(element, name):
+    return element.attrib.get(_ANDROID_NS + name)
+
+
+def _manifest_path(root):
+    candidates = (root / "resources" / "AndroidManifest.xml", root / "AndroidManifest.xml")
+    for candidate in candidates:
+        if candidate.is_file() and not candidate.is_symlink():
+            return candidate
+    raise FileNotFoundError("Decoded AndroidManifest.xml not found in JADX output.")
+
+
+def _parse_manifest(path):
+    if path.stat().st_size > _MAX_MANIFEST_BYTES:
+        raise ValueError("Decoded AndroidManifest.xml exceeds the 2 MiB safety limit.")
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as exc:
+        raise ValueError(f"Unable to parse decoded AndroidManifest.xml: {exc}") from exc
+    if root.tag != "manifest":
+        raise ValueError("AndroidManifest.xml root element is not <manifest>.")
+
+    permissions = sorted({
+        element.attrib.get("name", "")
+        for element in root
+        if element.tag in {"uses-permission", "uses-permission-sdk-23"}
+        and element.attrib.get("name")
+    })
+    sdk = root.find("uses-sdk")
+    application = root.find("application")
+    components = []
+    if application is not None:
+        for tag in ("activity", "activity-alias", "service", "receiver", "provider"):
+            for element in application.findall(tag):
+                name = _android_attr(element, "name") or ""
+                exported = _android_attr(element, "exported")
+                components.append({
+                    "type": tag,
+                    "name": name,
+                    "exported": exported,
+                    "has_intent_filter": element.find("intent-filter") is not None,
+                })
+    components.sort(key=lambda item: (item["type"], item["name"]))
+    return {
+        "package": root.attrib.get("package"),
+        "version_code": _android_attr(root, "versionCode"),
+        "version_name": _android_attr(root, "versionName"),
+        "min_sdk": _android_attr(sdk, "minSdkVersion") if sdk is not None else None,
+        "target_sdk": _android_attr(sdk, "targetSdkVersion") if sdk is not None else None,
+        "permissions": permissions,
+        "components": components,
+        "exported_component_count": sum(item["exported"] == "true" for item in components),
+        "components_with_intent_filters": sum(item["has_intent_filter"] for item in components),
+    }
+
+
+def analyze_jadx_output(output_dir):
+    """Return a metadata-only inventory from a completed JADX output directory."""
+    root = Path(output_dir).expanduser().resolve()
+    if not root.is_dir():
+        raise NotADirectoryError(root)
+    manifest = _manifest_path(root)
+    source_root = root / "sources"
+    source_files = []
+    if source_root.exists():
+        if source_root.is_symlink() or not source_root.is_dir():
+            raise ValueError("JADX sources path must be a real directory, not a symlink.")
+        for path in source_root.rglob("*.java"):
+            if path.is_symlink():
+                continue
+            if len(source_files) >= _MAX_SOURCE_FILES:
+                raise ValueError("JADX output exceeds the 100,000 source-file safety limit.")
+            source_files.append(path)
+    class_names = set()
+    for path in source_files:
+        try:
+            if path.stat().st_size > 5 * 1024 * 1024:
+                continue
+            content = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        class_names.update(_CLASS_RE.findall(content))
+    return {
+        "analysis_type": "decoded_manifest_and_source_inventory",
+        "read_only": True,
+        "app": _parse_manifest(manifest),
+        "source_file_count": len(source_files),
+        "declared_class_name_count": len(class_names),
+        "declared_class_names_sample": sorted(class_names)[:200],
+        "limitations": [
+            "Static inventory only; no application code was executed.",
+            "A declared exported component is not by itself proof of an exploitable vulnerability.",
+            "Dynamic behavior, server-side controls, and runtime permissions are not assessed.",
+            "Only decoded textual AndroidManifest.xml files are supported.",
+        ],
+    }
