@@ -39,6 +39,7 @@ def test_inventory_reports_connected_device_without_raw_serial(monkeypatch):
 
     device = result["devices"][0]
     assert device["device_alias"] == "ANDROID-01"
+    assert device["device_type"] == "physical_or_remote"
     assert device["device_info"]["model"] == "Pixel 8"
     assert "SERIAL-SECRET" not in str(result)
     assert result["read_only"] is True
@@ -113,3 +114,18 @@ def test_export_refuses_other_packages_and_existing_output(tmp_path, monkeypatch
     existing.mkdir()
     with pytest.raises(ValueError, match="already exists"):
         adb.export_codm_global_apks("serial", existing)
+
+
+def test_inventory_labels_emulator_targets(monkeypatch):
+    def fake_run(command, **kwargs):
+        if command == ["/usr/bin/adb", "devices", "-l"]:
+            return subprocess.CompletedProcess(
+                command, 0, "List of devices attached\nemulator-5554 device product:sdk_gphone64\n", ""
+            )
+        return subprocess.CompletedProcess(command, 0, "value", "")
+
+    monkeypatch.setattr(adb.shutil, "which", lambda _: "/usr/bin/adb")
+    monkeypatch.setattr(adb.subprocess, "run", fake_run)
+
+    result = adb.inventory_devices()
+    assert result["devices"][0]["device_type"] == "emulator"
