@@ -78,7 +78,7 @@ def test_export_codm_global_copies_all_split_apks_and_hashes(tmp_path, monkeypat
     }
 
     def fake_run(command, **kwargs):
-        if command[-3:] == ["shell", "pm", "path"]:
+        if command[-4:-1] == ["shell", "pm", "path"] and command[-1] == "com.activision.callofduty.shooter":
             return subprocess.CompletedProcess(
                 command, 0,
                 "package:/data/app/pkg/base.apk\n"
