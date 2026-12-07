@@ -1,3 +1,4 @@
+import hashlib
 import subprocess
 
 import pytest
@@ -18,7 +19,7 @@ def test_inventory_reports_connected_device_without_raw_serial(monkeypatch):
         if command == ["/usr/bin/adb", "devices", "-l"]:
             return subprocess.CompletedProcess(
                 command, 0,
-                "List of devices attached\nSERIAL-SECRET device model:Pixel_8\n",
+                "List of devices attached\\nSERIAL-SECRET device model:Pixel_8\\n",
                 "",
             )
         key = command[-1]
@@ -47,15 +48,15 @@ def test_inventory_adds_optional_package_version(monkeypatch):
     def fake_run(command, **kwargs):
         if command == ["/usr/bin/adb", "devices", "-l"]:
             return subprocess.CompletedProcess(
-                command, 0, "List of devices attached\nSERIAL device\n", ""
+                command, 0, "List of devices attached\\nSERIAL device\\n", ""
             )
         if command[-3:-1] == ["pm", "path"]:
             return subprocess.CompletedProcess(
-                command, 0, "package:/data/app/base.apk\n", ""
+                command, 0, "package:/data/app/base.apk\\n", ""
             )
         if "dumpsys" in command:
             return subprocess.CompletedProcess(
-                command, 0, "versionCode=123 minSdk=28\nversionName=1.2.3\n", ""
+                command, 0, "versionCode=123 minSdk=28\\nversionName=1.2.3\\n", ""
             )
         return subprocess.CompletedProcess(command, 0, "value", "")
 
@@ -67,3 +68,48 @@ def test_inventory_adds_optional_package_version(monkeypatch):
     assert package["installed"] is True
     assert package["version_name"] == "1.2.3"
     assert package["version_code"] == 123
+
+
+def test_export_codm_global_copies_all_split_apks_and_hashes(tmp_path, monkeypatch):
+    payloads = {
+        "/data/app/pkg/base.apk": b"base-apk",
+        "/data/app/pkg/split_config.arm64_v8a.apk": b"split-apk",
+    }
+
+    def fake_run(command, **kwargs):
+        if command[-3:] == ["shell", "pm", "path"]:
+            return subprocess.CompletedProcess(
+                command, 0,
+                "package:/data/app/pkg/base.apk\\n"
+                "package:/data/app/pkg/split_config.arm64_v8a.apk\\n",
+                "",
+            )
+        if command[-2] == "pull":
+            remote, local = command[-2], command[-1]
+            from pathlib import Path
+            Path(local).write_bytes(payloads[remote])
+            return subprocess.CompletedProcess(command, 0, f"{remote}: 1 file pulled", "")
+        raise AssertionError(command)
+
+    monkeypatch.setattr(adb.shutil, "which", lambda _: "/usr/bin/adb")
+    monkeypatch.setattr(adb.subprocess, "run", fake_run)
+    output = tmp_path / "codm-global"
+
+    manifest = adb.export_codm_global_apks("emulator-5554", output)
+
+    assert len(manifest["files"]) == 2
+    assert manifest["device_modified"] is False
+    assert manifest["account_data_accessed"] is False
+    assert manifest["files"][0]["sha256"] == hashlib.sha256(b"base-apk").hexdigest()
+    assert (output / "base.apk").is_file()
+    assert (output / "split_config.arm64_v8a.apk").is_file()
+
+
+def test_export_refuses_other_packages_and_existing_output(tmp_path, monkeypatch):
+    monkeypatch.setattr(adb.shutil, "which", lambda _: "/usr/bin/adb")
+    with pytest.raises(ValueError, match="restricted"):
+        adb.export_codm_global_apks("serial", tmp_path / "new", "com.other.app")
+    existing = tmp_path / "exists"
+    existing.mkdir()
+    with pytest.raises(ValueError, match="already exists"):
+        adb.export_codm_global_apks("serial", existing)
