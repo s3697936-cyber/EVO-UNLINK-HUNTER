@@ -36,10 +36,10 @@ def _parse_manifest(path):
         raise ValueError("AndroidManifest.xml root element is not <manifest>.")
 
     permissions = sorted({
-        element.attrib.get("name", "")
+        _android_attr(element, "name") or ""
         for element in root
         if element.tag in {"uses-permission", "uses-permission-sdk-23"}
-        and element.attrib.get("name")
+        and _android_attr(element, "name")
     })
     sdk = root.find("uses-sdk")
     application = root.find("application")
