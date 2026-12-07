@@ -26,7 +26,10 @@ def build_parser():
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    p = commands.add_parser("doctor", help="Check local Python, ADB, and JADX prerequisites")\n    p.add_argument("--out")\n\n    p = commands.add_parser("validate-scope")
+    p = commands.add_parser("doctor", help="Check local Python, ADB, and JADX prerequisites")
+    p.add_argument("--out")
+
+    p = commands.add_parser("validate-scope")
     p.add_argument("scope_file")
 
     p = commands.add_parser("apk-inventory")
@@ -81,7 +84,9 @@ def build_parser():
 def main():
     args = build_parser().parse_args()
     try:
-        if args.command == "doctor":\n            write_json(diagnostics.collect_diagnostics(), args.out)\n        elif args.command == "validate-scope":
+        if args.command == "doctor":
+            write_json(diagnostics.collect_diagnostics(), args.out)
+        elif args.command == "validate-scope":
             data = scope.load_scope(args.scope_file)
             print(f"Scope valid: {data['case_id']} ({len(data['assets'])} asset(s))")
         elif args.command == "apk-inventory":
