@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 _CODM_GLOBAL_PACKAGE = "com.activision.callofduty.shooter"
-_PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+$")
+_PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$")
 
 
 def _run_adb(executable, serial, *arguments, timeout=8):
@@ -45,7 +45,7 @@ def _package_info(executable, serial, package_name):
             if version_name is None and line.startswith("versionName="):
                 version_name = line.split("=", 1)[1].strip()
             if version_code is None and "versionCode=" in line:
-                match = re.search(r"versionCode=(\\d+)", line)
+                match = re.search(r"versionCode=(\d+)", line)
                 if match:
                     version_code = int(match.group(1))
             if version_name is not None and version_code is not None:
@@ -182,7 +182,7 @@ def export_codm_global_apks(serial, output_dir, package_name=_CODM_GLOBAL_PACKAG
             "account_data_accessed": False,
         }
         (target_dir / "export-manifest.json").write_text(
-            json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         return manifest
