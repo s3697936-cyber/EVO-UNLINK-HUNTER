@@ -46,17 +46,24 @@ def test_inventory_reports_connected_device_without_raw_serial(monkeypatch):
 def test_inventory_adds_optional_package_version(monkeypatch):
     def fake_run(command, **kwargs):
         if command == ["/usr/bin/adb", "devices", "-l"]:
-            return subprocess.CompletedProcess(command, 0, "List of devices attached\nSERIAL device\n", "")
-        if command[-3:] == ["shell", "pm", "path"] or "pm" in command:
-            if command[-2:] == ["pm", "path"] or command[-3:-1] == ["shell", "pm"]:
-                return subprocess.CompletedProcess(command, 0, "package:/data/app/base.apk\n", "")
+            return subprocess.CompletedProcess(
+                command, 0, "List of devices attached\nSERIAL device\n", ""
+            )
+        if command[-3:-1] == ["pm", "path"]:
+            return subprocess.CompletedProcess(
+                command, 0, "package:/data/app/base.apk\n", ""
+            )
         if "dumpsys" in command:
-            return subprocess.CompletedProcess(command, 0, "versionCode=123 minSdk=28\nversionName=1.2.3\n", "")
+            return subprocess.CompletedProcess(
+                command, 0, "versionCode=123 minSdk=28\nversionName=1.2.3\n", ""
+            )
         return subprocess.CompletedProcess(command, 0, "value", "")
 
     monkeypatch.setattr(adb.shutil, "which", lambda _: "/usr/bin/adb")
     monkeypatch.setattr(adb.subprocess, "run", fake_run)
 
     result = adb.inventory_devices("com.example.test")
-    assert result["devices"][0]["package"]["installed"] is True
-    assert result["devices"][0]["package"]["version_name"] == "1.2.3"
+    package = result["devices"][0]["package"]
+    assert package["installed"] is True
+    assert package["version_name"] == "1.2.3"
+    assert package["version_code"] == 123
