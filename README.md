@@ -6,7 +6,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 
 ## Capabilities
 - Validate a test-only scope before analysis.
-- Inventory APK archive contents and calculate SHA-256 hashes without modifying the APK.
+- Inventory APK archive contents and calculate SHA-256 hashes without modifying the APK; enforce entry-count, uncompressed-size, and compression-ratio limits.
 - Run JADX locally for static APK decompilation into a new output directory (the APK is not executed or modified).
 - Analyze decoded JADX output: package/version metadata, declared permissions, app components, exported flags, intent-filter presence, and a bounded source/class inventory.
 - Discover Android devices/emulators through read-only ADB commands, recording Android build metadata without retaining raw device serials.
