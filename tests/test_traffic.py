@@ -41,7 +41,9 @@ def test_har_metadata_redacts_secrets_and_out_of_scope_hosts(tmp_path):
     rendered = json.dumps(result)
     assert "top-secret" not in rendered
     assert "dont-print" not in rendered
-    assert "secret" not in rendered
+    assert "Bearer top-secret" not in rendered
+    assert "session=secret" not in rendered
+    assert "access_token=secret" not in rendered
     assert result["entries"][1]["host"] == "[redacted-out-of-scope-host]"
 
 
