@@ -80,11 +80,13 @@ def inventory_devices(package_name=None):
         if len(parts) < 2 or parts[1] not in {"device", "unauthorized", "offline"}:
             continue
         serial = parts[0]
+        details = " ".join(parts[2:])
         record = {
             "device_alias": f"ANDROID-{len(devices) + 1:02d}",
+            "device_type": "emulator" if serial.startswith("emulator-") else "physical_or_remote",
             "serial_sha256_prefix": hashlib.sha256(serial.encode("utf-8")).hexdigest()[:16],
             "state": parts[1],
-            "details": " ".join(parts[2:]),
+            "details": details,
         }
         if parts[1] == "device":
             errors = []
