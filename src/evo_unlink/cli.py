@@ -69,6 +69,7 @@ def build_parser():
     p.add_argument("--scope", required=True)
     p.add_argument("--observations")
     p.add_argument("--verification")
+    p.add_argument("--format", choices=("json", "html"), default="json")
     p.add_argument("--out", default="reports/assessment.json")
     return parser
 
@@ -99,10 +100,18 @@ def main():
             manifest = evidence.build_manifest(args.directory, args.out)
             print(f"Hashed {len(manifest['files'])} file(s) -> {args.out}")
         elif args.command == "report":
-            write_json(
-                report.build_report(args.scope, args.observations, args.verification),
-                args.out,
-            )
+            result = report.build_report(args.scope, args.observations, args.verification)
+            if args.format == "html":
+                rendered = report.render_html(result)
+                output = args.out or "reports/assessment.html"
+                target = Path(output)
+                if target.suffix.lower() != ".html":
+                    target = target.with_suffix(".html")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(rendered, encoding="utf-8")
+                print(f"Wrote {target}")
+            else:
+                write_json(result, args.out)
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
