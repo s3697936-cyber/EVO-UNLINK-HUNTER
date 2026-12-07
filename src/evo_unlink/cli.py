@@ -10,7 +10,7 @@ def write_json(data, output):
     if output:
         target = Path(output)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(rendered + "\\n", encoding="utf-8")
+        target.write_text(rendered + "\n", encoding="utf-8")
         print(f"Wrote {target}")
     else:
         print(rendered)
