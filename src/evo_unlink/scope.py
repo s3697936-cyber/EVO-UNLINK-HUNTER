@@ -52,6 +52,7 @@ def load_scope(path):
     if not set(activities).intersection({
         "static_apk_analysis",
         "read_only_device_inventory",
+        "read_only_apk_export",
         "manual_ui_observation",
         "evidence_integrity",
     }):
