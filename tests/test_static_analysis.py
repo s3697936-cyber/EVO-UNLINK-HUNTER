@@ -1,0 +1,79 @@
+import json
+
+import pytest
+
+from evo_unlink.static_analysis import analyze_jadx_output
+
+
+def _write_project(root, manifest):
+    resources = root / "resources"
+    resources.mkdir(parents=True)
+    (resources / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
+    sources = root / "sources" / "com" / "example"
+    sources.mkdir(parents=True)
+    (sources / "Main.java").write_text(
+        "package com.example;\npublic class Main extends Activity {}\n",
+        encoding="utf-8",
+    )
+
+
+def test_analyze_manifest_and_sources(tmp_path):
+    root = tmp_path / "jadx"
+    _write_project(root, """<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+        package="com.example.app" android:versionName="1.2">
+      <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+      <uses-permission android:name="android.permission.INTERNET"/>
+      <application>
+        <activity android:name=".Main" android:exported="true">
+          <intent-filter/>
+        </activity>
+        <service android:name=".Worker"/>
+      </application>
+    </manifest>""")
+    result = analyze_jadx_output(root)
+    assert result["app"]["package"] == "com.example.app"
+    assert result["app"]["target_sdk"] == "35"
+    assert result["app"]["permissions"] == ["android.permission.INTERNET"]
+    assert result["app"]["exported_component_count"] == 1
+    assert result["source_file_count"] == 1
+    assert "Main" in result["declared_class_names_sample"]
+    assert result["read_only"] is True
+
+
+def test_missing_manifest_fails_closed(tmp_path):
+    (tmp_path / "sources").mkdir()
+    with pytest.raises(FileNotFoundError):
+        analyze_jadx_output(tmp_path)
+
+
+def test_malformed_manifest_is_rejected(tmp_path):
+    resources = tmp_path / "resources"
+    resources.mkdir()
+    (resources / "AndroidManifest.xml").write_text("<manifest>", encoding="utf-8")
+    with pytest.raises(ValueError, match="parse"):
+        analyze_jadx_output(tmp_path)
+
+
+def test_manifest_root_must_be_manifest(tmp_path):
+    resources = tmp_path / "resources"
+    resources.mkdir()
+    (resources / "AndroidManifest.xml").write_text("<not-manifest/>", encoding="utf-8")
+    with pytest.raises(ValueError, match="root"):
+        analyze_jadx_output(tmp_path)
+
+
+def test_symlinked_sources_directory_is_rejected(tmp_path):
+    resources = tmp_path / "resources"
+    resources.mkdir()
+    (resources / "AndroidManifest.xml").write_text("<manifest/>", encoding="utf-8")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (tmp_path / "sources").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlink"):
+        analyze_jadx_output(tmp_path)
+
+
+def test_result_is_json_serializable(tmp_path):
+    root = tmp_path / "jadx"
+    _write_project(root, "<manifest package='com.example'/>")
+    json.dumps(analyze_jadx_output(root))
