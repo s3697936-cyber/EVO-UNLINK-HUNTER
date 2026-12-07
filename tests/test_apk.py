@@ -16,7 +16,7 @@ def test_inventory_apk_hashes_entries(tmp_path):
     _archive(path, {"AndroidManifest.xml": b"manifest", "classes.dex": b"dex"})
     result = apk.inventory_apk(path)
     assert result["entry_count"] == 2
-    assert result["total_uncompressed_bytes"] == 12
+    assert result["total_uncompressed_bytes"] == 11
     assert len(result["sha256"]) == 64
     assert result["safety_limits"]["max_archive_entries"] > 0
 
