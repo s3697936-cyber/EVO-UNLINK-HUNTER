@@ -25,6 +25,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 5. Run: evo-unlink adb-devices --out evidence/adb-devices.json
 6. Record observations with the observe command.
 7. Hash the evidence directory with hash-evidence.
+8. Generate a report with: evo-unlink report --scope scope.json --observations evidence/observations.jsonl --verification evidence/verification.json.
 
 Windows users can create a venv with py -m venv .venv and activate .venv\Scripts\Activate.ps1.
 
