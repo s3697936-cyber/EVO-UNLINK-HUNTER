@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, adb, apk, evidence, jadx, observations, report, scope, verification
+from . import __version__, adb, apk, evidence, jadx, observations, report, scope, static_analysis, verification
 
 
 def write_json(data, output):
@@ -39,7 +39,7 @@ def build_parser():
     p.add_argument("--timeout", type=int, default=180)
     p.add_argument("--out")
 
-    p = commands.add_parser("adb-devices")
+    p = commands.add_parser("analyze-jadx")\n    p.add_argument("project_dir", help="Completed JADX output directory")\n    p.add_argument("--out")\n\n    p = commands.add_parser("adb-devices")
     p.add_argument("--package", help="Optional Android package name for installed/version metadata.")
     p.add_argument("--out")
 
@@ -84,7 +84,7 @@ def main():
             write_json(apk.inventory_apk(args.apk_file), args.out)
         elif args.command == "jadx-decompile":
             write_json(jadx.decompile_apk(args.apk_file, args.out_dir, args.timeout), args.out)
-        elif args.command == "adb-devices":
+        elif args.command == "analyze-jadx":\n            write_json(static_analysis.analyze_jadx_output(args.project_dir), args.out)\n        elif args.command == "adb-devices":
             write_json(adb.inventory_devices(args.package), args.out)
         elif args.command == "observe":
             record = observations.append_observation(
