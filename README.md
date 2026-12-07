@@ -13,6 +13,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Optionally check whether a specified Android package is installed and record its version metadata.
 - Export only CODM Global's installed base/split APK files from one explicitly selected device; hash each copied APK and refuse to overwrite an existing output directory.
 - Record timestamped observations.
+- Follow an advanced account-link security test matrix covering ownership, state transitions, replay resistance, concurrency, isolation, recovery, and auditability.
 - Build a SHA-256 evidence manifest.
 - Record operator-declared server evidence separately from independently verified state. This tool does not independently validate a server-side unlink.
 
