@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, adb, apk, diagnostics, evidence, jadx, observations, report, scope, static_analysis, verification
+from . import __version__, adb, apk, diagnostics, evidence, jadx, observations, report, scope, static_analysis, traffic, verification
 
 
 def write_json(data, output):
@@ -53,6 +53,12 @@ def build_parser():
     p = commands.add_parser("adb-export-codm-global", help="Copy CODM Global base/split APKs from one selected device")
     p.add_argument("--serial", required=True, help="Exact ADB serial shown by adb devices -l")
     p.add_argument("--out-dir", required=True, help="New directory; existing paths are never overwritten")
+
+    p = commands.add_parser("analyze-har", help="Summarize HAR traffic metadata without exposing secret values")
+    p.add_argument("har_file")
+    p.add_argument("--allowed-host", action="append", required=True,
+                   help="Exact in-scope hostname; repeat for each approved host")
+    p.add_argument("--out")
 
     p = commands.add_parser("observe")
     p.add_argument("--case", required=True)
@@ -106,6 +112,8 @@ def main():
                 adb.export_codm_global_apks(args.serial, args.out_dir),
                 str(Path(args.out_dir) / "export-manifest.json"),
             )
+        elif args.command == "analyze-har":
+            write_json(traffic.analyze_har(args.har_file, args.allowed_host), args.out)
         elif args.command == "observe":
             record = observations.append_observation(
                 args.out, args.case, args.kind, args.note, args.evidence
