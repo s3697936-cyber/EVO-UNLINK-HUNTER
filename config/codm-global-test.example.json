@@ -1,0 +1,65 @@
+{
+  "project": "EVØ UNLINK HUNTER",
+  "case_id": "CODM-GLOBAL-AUTH-001",
+  "environment": "test",
+  "test_only": true,
+  "authorization_reference": "REPLACE_WITH_YOUR_PRIVATE_REFERENCE",
+  "target": {
+    "game": "Call of Duty: Mobile",
+    "edition": "global",
+    "android_package": "com.activision.callofduty.shooter",
+    "platforms": [
+      "physical_android",
+      "android_emulator"
+    ]
+  },
+  "assets": [
+    {
+      "type": "android_application",
+      "identifier": "com.activision.callofduty.shooter",
+      "owner": "authorized_test_account_owner",
+      "notes": "Global edition only; obtain the app from Google Play on a test device."
+    },
+    {
+      "type": "android_test_device",
+      "identifier": "physical_android_test_device",
+      "owner": "authorized_test_account_owner",
+      "notes": "Use a device owned or controlled by the tester."
+    },
+    {
+      "type": "android_test_emulator",
+      "identifier": "android_emulator_test_instance",
+      "owner": "authorized_test_account_owner",
+      "notes": "Use only a test AVD; game compatibility is not guaranteed."
+    }
+  ],
+  "accounts": [
+    {
+      "alias": "CODM-GLOBAL-AUTH-TEST-01",
+      "owner_confirmed": true,
+      "notes": "Alias only. Never store email addresses, passwords, player IDs, cookies, tokens, or session data."
+    }
+  ],
+  "allowed_activities": [
+    "static_apk_analysis",
+    "read_only_device_inventory",
+    "read_only_apk_export",
+    "manual_ui_observation",
+    "evidence_integrity"
+  ],
+  "excluded_activities": [
+    "credential_or_token_extraction",
+    "session_hijacking",
+    "authentication_bypass",
+    "unauthorized_account_access",
+    "production_account_modification",
+    "service_disruption"
+  ],
+  "verification_policy": {
+    "ui_change_is_server_proof": false,
+    "logout_is_server_proof": false,
+    "cache_clear_is_server_proof": false,
+    "unknown_is_acceptable_when_server_evidence_is_unavailable": true,
+    "independent_server_side_evidence_required_for_positive_unlink_claim": true
+  }
+}
