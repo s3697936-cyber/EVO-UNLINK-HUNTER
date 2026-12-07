@@ -3,15 +3,17 @@
 ## Components
 1. Scope gate: validates test-only scope and account ownership declarations.
 2. APK inventory: reads ZIP/APK metadata and hashes entries; never patches or repackages.
-3. Device inventory: uses a fixed, read-only subset of ADB commands.
-4. Observation log: stores timestamped human observations with case IDs.
-5. Evidence vault: hashes files and writes a deterministic manifest.
-6. Verification record: distinguishes client/UI observations from independent server-side confirmation.
-7. JSON outputs: serve as inputs for a later report generator or GUI.
+3. JADX wrapper: invokes the locally installed JADX binary with a fixed argument list, a timeout, and a new output directory; the APK is not executed or modified.
+4. Device inventory: uses a fixed, read-only subset of ADB commands.
+5. Observation log: stores timestamped human observations with case IDs.
+6. Evidence vault: hashes files and writes a SHA-256 manifest.
+7. Verification record: distinguishes client/UI observations from independent server-side confirmation.
+8. JSON outputs: serve as inputs for a later report generator or GUI.
 
 ## Data flow
 Scope JSON -> validator -> permitted local commands.
 APK -> read-only inventory -> JSON evidence.
+APK -> local JADX static decompilation -> source/resource review.
 ADB -> device list -> JSON evidence.
 Human observations -> JSONL log.
 Evidence directory -> SHA-256 manifest.
