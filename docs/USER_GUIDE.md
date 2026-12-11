@@ -28,7 +28,7 @@ Required:
 Optional:
 - Android SDK Platform-Tools (provides `adb`) for a phone or emulator.
 - JADX for local APK decompilation.
-- Android Studio only if you want to create and run an emulator.
+- Android Studio / Android SDK Platform 35 / JDK 17 / Gradle 8.9 to build the native companion or create and run an emulator.
 
 No paid service, cloud server, API key, or Google Drive connection is required for the current local workflow.
 
