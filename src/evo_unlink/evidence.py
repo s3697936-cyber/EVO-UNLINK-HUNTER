@@ -19,7 +19,14 @@ def build_manifest(root, output=None):
     base = Path(root).expanduser().resolve()
     if not base.is_dir():
         raise ValueError(f"Evidence directory does not exist: {base}")
-    output_path = Path(output).expanduser().resolve() if output else None
+    output_path = None
+    if output:
+        output_candidate = Path(output).expanduser()
+        if any(part.is_symlink() for part in (output_candidate, *output_candidate.parents)):
+            raise ValueError("Evidence manifest output path must not traverse a symbolic link.")
+        if output_candidate.exists() and not output_candidate.is_file():
+            raise ValueError("Evidence manifest output path must be a regular file.")
+        output_path = output_candidate.resolve()
     entries = []
     for item in sorted(base.rglob("*")):
         # A symlink may point outside the evidence directory; never follow it.
