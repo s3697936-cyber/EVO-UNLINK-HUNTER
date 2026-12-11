@@ -72,3 +72,14 @@ Do not mark the project production-ready if any of these remain unresolved:
 ## Explicit non-goals of this release
 
 The native Android companion is an offline evidence utility only. There is no verified Activision server API integration, no automated unlink operation, and no independent server-state oracle in this repository. Those are not silently implied by passing local tests.
+
+
+## Provider runtime and safety-gate validation
+
+- `capabilities --provider multiple` lists all six providers and confirms no live adapter is registered.
+- `preflight` blocks scopes missing explicit change authorization, the `provider_unlink_test` activity, rollback instructions, or baseline evidence references.
+- Even a passing preflight must report `automated_execution_allowed=false` and `server_verification_available=false`.
+- Provider simulator output must always be `SIMULATED_ONLY`, with no action performed and server state unknown.
+- The local audit chain detects modified/deleted/reordered records and rejects common secret/PII fields.
+- Evidence receipts detect file replacement but must retain `source_authenticity_verified=false` and `server_state_verified=false`.
+- CODM's documented Activision in-game link is marked unsupported for unlink in the public help workflow; no client-side workaround is treated as a supported action.
