@@ -92,6 +92,7 @@ public final class MainActivity extends Activity {
 
         addButton(content, "Import and validate private scope JSON", this::chooseScope);
         addButton(content, "Generate 14-case manual test plan", this::exportTestPlan);
+        addButton(content, "Generate multi-provider unlink work order (manual only)", this::exportProviderWorkOrder);
         addButton(content, "Hash a selected evidence file (SHA-256)", this::chooseHashFile);
 
         TextView observationTitle = new TextView(this);
@@ -282,6 +283,62 @@ public final class MainActivity extends Activity {
         guardrails.put("No network requests or account changes are performed by this companion.");
         plan.put("guardrails", guardrails);
         requestDocumentSave(plan.toString(2) + "\n", "evo-unlink-test-plan.json");
+    }
+
+
+    private void exportProviderWorkOrder() throws Exception {
+        if (validatedScope == null) {
+            throw new IllegalStateException("Import and validate scope.json first.");
+        }
+        JSONObject catalog = new JSONObject(readAsset("providers.json"));
+        JSONArray aliases = new JSONArray();
+        JSONArray accounts = validatedScope.getJSONArray("accounts");
+        for (int i = 0; i < accounts.length(); i++) {
+            aliases.put(accounts.getJSONObject(i).getString("alias").trim());
+        }
+
+        JSONObject workOrder = new JSONObject();
+        workOrder.put("schema_version", 1);
+        workOrder.put("generated_at", Instant.now().toString());
+        workOrder.put("case_id", validatedScope.getString("case_id"));
+        workOrder.put("environment", "test");
+        workOrder.put("account_aliases", aliases);
+        workOrder.put("requested_provider_selection", "multiple");
+        workOrder.put("execution_mode", "manual_operator_handoff_only");
+        workOrder.put("provider_work_orders", catalog.getJSONArray("providers"));
+
+        JSONArray guardrails = new JSONArray();
+        guardrails.put("No provider action is executed by this work order.");
+        guardrails.put("Use only the scoped test accounts and the provider's own official controls.");
+        guardrails.put("Never enter passwords, one-time codes, cookies, access tokens, refresh tokens, or session data into this companion.");
+        guardrails.put("Do not automate login, bypass verification, replay requests, or call undocumented/private endpoints.");
+        guardrails.put("Provider permission revocation is not automatically equivalent to removing the game-side account association.");
+        guardrails.put("Do not mark an unlink successful based only on logout, cache clearing, UI disappearance, or a client-side message.");
+        guardrails.put("Record unknown when independent server-side confirmation is unavailable.");
+        workOrder.put("global_guardrails", guardrails);
+        workOrder.put("status", "planned");
+        workOrder.put("provider_action_executed", false);
+        workOrder.put("server_state", "unknown");
+        workOrder.put("independently_verified", false);
+        requestDocumentSave(
+            workOrder.toString(2) + "\n",
+            "evo-unlink-multi-provider-work-order.json"
+        );
+    }
+
+    private String readAsset(String name) throws java.io.IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        try (InputStream input = getAssets().open(name)) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                if (output.size() + count > 512 * 1024) {
+                    throw new java.io.IOException("Bundled provider catalog exceeds the 512 KiB safety limit.");
+                }
+                output.write(buffer, 0, count);
+            }
+        }
+        return output.toString(StandardCharsets.UTF_8.name());
     }
 
     private void saveObservation() throws JSONException, java.io.IOException {
