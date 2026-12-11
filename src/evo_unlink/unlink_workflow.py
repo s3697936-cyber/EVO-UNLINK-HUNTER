@@ -17,6 +17,17 @@ def build_unlink_plan(scope, provider_id):
     case_id = scope.get("case_id")
     if not isinstance(case_id, str) or not case_id.strip():
         raise ValueError("Scope case_id is required.")
+    assets = scope.get("assets")
+    if not isinstance(assets, list) or not assets or any(
+        not isinstance(asset, dict)
+        or not isinstance(asset.get("identifier"), str)
+        or not asset["identifier"].strip()
+        for asset in assets
+    ):
+        raise ValueError("A validated scope must contain at least one identified asset.")
+    allowed = scope.get("allowed_activities")
+    if not isinstance(allowed, list) or not all(isinstance(item, str) for item in allowed):
+        raise ValueError("Scope allowed_activities must be a list of strings.")
     accounts = scope.get("accounts")
     if not isinstance(accounts, list) or not accounts:
         raise ValueError("At least one scoped test account is required.")
