@@ -28,7 +28,7 @@ def test_parser_exposes_existing_and_new_commands():
         if isinstance(action, cli.argparse._SubParsersAction)
     )
     for command in (
-        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "security-plan", "validate-security-plan", "cp-lab", "providers", "unlink-plan",
+        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "security-plan", "validate-security-plan", "cp-lab", "unlink-lab", "providers", "unlink-plan",
         "capabilities", "preflight", "audit-event", "audit-verify", "evidence-receipt",
         "verify-receipt", "analyze-apk", "apk-inventory",
         "jadx-decompile", "analyze-jadx", "adb-devices",
@@ -184,3 +184,14 @@ def test_cp_lab_command_runs_offline_suite(monkeypatch, capsys):
     assert result["failed"] == 0
     assert result["network_requests_sent"] is False
     assert result["live_cp_balances_changed"] is False
+
+
+
+def test_unlink_lab_command_runs_local_lifecycle_suite(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["evo-unlink", "unlink-lab"])
+    cli.main()
+    result = json.loads(capsys.readouterr().out)
+    assert result["failed"] == 0
+    assert result["network_requests_sent"] is False
+    assert result["live_provider_actions_executed"] is False
+    assert result["live_account_state_changed"] is False
