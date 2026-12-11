@@ -38,3 +38,14 @@ A real integration requires a separately provisioned staging endpoint, synthetic
 ## Evidence requirements
 
 For each executed test, record the test ID, test account alias, build/version, environment, expected result, observed result, timestamps, evidence hashes, and independent server-side confirmation where applicable. Redact credentials, tokens, personal data, and payment details before storing or sharing evidence.
+
+
+## Offline provider-link lifecycle lab
+
+Run:
+
+```powershell
+evo-unlink unlink-lab
+```
+
+This exercises a synthetic provider-link state machine entirely in memory: explicit confirmation, unlink transition, idempotent repeated request, rejection of an incorrect rollback phrase, and rollback to the fixture's original linked state. Fixtures accept only `TEST-` aliases and require `test_only=true`, `environment=test`, and `simulation=true`. The lab has no HTTP client, credential handling, production host, or live provider adapter. Its simulated state is not a claim about Activision or any identity provider.
