@@ -44,6 +44,8 @@ class Workbench:
             ("Validate scope", self._validate),
             ("List Android devices (read-only)", self._adb),
             ("Generate 14-case test plan", self._plan),
+            ("Check provider capabilities", self._capabilities),
+            ("Run unlink preflight (no action)", self._preflight),
         ]
         for label, callback in buttons:
             button = ttk.Button(actions, text=label, command=callback)
@@ -160,6 +162,16 @@ class Workbench:
 
     def _adb(self):
         self._run(["adb-devices", "--package", "com.activision.callofduty.shooter"])
+
+    def _capabilities(self):
+        self._run(["capabilities", "--provider", self.provider_selection.get()])
+
+    def _preflight(self):
+        path = self.scope_path.get().strip()
+        if not path:
+            messagebox.showinfo("Scope required", "Choose your private scope.json first.")
+            return
+        self._run(["preflight", "--scope", path, "--provider", self.provider_selection.get()])
 
     def _unlink_plan(self):
         data = self._selected_scope()
