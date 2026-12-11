@@ -9,8 +9,8 @@ from pathlib import Path
 
 _ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 _CLASS_RE = re.compile(
-    r"^\\s*(?:public\\s+|protected\\s+|private\\s+)?"
-    r"(?:abstract\\s+|final\\s+)?class\\s+([A-Za-z_$][\\w$]*)",
+    r"^\s*(?:public\s+|protected\s+|private\s+)?"
+    r"(?:abstract\s+|final\s+)?class\s+([A-Za-z_$][\w$]*)",
     re.MULTILINE,
 )
 _MAX_MANIFEST_BYTES = 2 * 1024 * 1024
@@ -39,7 +39,7 @@ def _parse_manifest(path):
     if path.stat().st_size > _MAX_MANIFEST_BYTES:
         raise ValueError("Decoded AndroidManifest.xml exceeds the 2 MiB safety limit.")
     raw = path.read_bytes()
-    if re.search(rb"<!\\s*(?:DOCTYPE|ENTITY)\\b", raw, re.IGNORECASE):
+    if re.search(rb"<!\s*(?:DOCTYPE|ENTITY)\b", raw, re.IGNORECASE):
         raise ValueError("DTD and entity declarations are not supported in AndroidManifest.xml.")
     try:
         root = ET.fromstring(raw)
