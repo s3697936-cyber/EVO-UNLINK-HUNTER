@@ -77,3 +77,15 @@ def test_result_is_json_serializable(tmp_path):
     root = tmp_path / "jadx"
     _write_project(root, "<manifest package='com.example'/>")
     json.dumps(analyze_jadx_output(root))
+
+
+
+def test_manifest_rejects_dtd_and_entity_declarations(tmp_path):
+    resources = tmp_path / "resources"
+    resources.mkdir()
+    (resources / "AndroidManifest.xml").write_text(
+        '<!DOCTYPE manifest [<!ENTITY x "expanded">]><manifest package="&x;"/>',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="DTD and entity"):
+        analyze_jadx_output(tmp_path)
