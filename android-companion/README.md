@@ -11,7 +11,7 @@ This is an offline Android companion for the desktop EVØ UNLINK HUNTER toolkit.
 
 ## Build
 
-Requirements: Android Studio with Android SDK Platform 35 and JDK 17. Open this directory as a Gradle project and build the debug APK.
+Requirements: Android Studio, Android SDK Platform 35, JDK 17, and Gradle 8.9. Open this directory as a Gradle project, configure Gradle 8.9 if prompted, and build the debug APK. From a terminal with Gradle 8.9 on PATH, run: `gradle -p android-companion :app:assembleDebug`.
 
 The GitHub Actions workflow also builds the debug APK and publishes it as a workflow artifact.
 
