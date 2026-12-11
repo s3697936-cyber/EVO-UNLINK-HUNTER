@@ -62,6 +62,8 @@ class ProviderSimulator:
         self.provider_id = provider_id
 
     def execute(self, context: dict) -> dict:
+        if self.provider_id not in _CAPABILITIES:
+            raise ValueError(f"Unknown provider: {self.provider_id}")
         if context.get("environment") != "test" or context.get("simulation") is not True:
             raise ValueError("Simulator requires environment=test and simulation=true.")
         return {
