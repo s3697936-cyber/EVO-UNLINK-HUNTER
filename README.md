@@ -26,6 +26,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Export only CODM Global installed base/split APK files from one explicitly selected device.
 - Record timestamped observations and hash evidence without following symlinks outside the evidence directory.
 - Generate and validate a complete 14-case manual test plan, including case uniqueness, statuses, and evidence-reference shape.
+- Generate provider-aware unlink work orders for Activision, Facebook, Google, Apple, Game Center, and CODM in-game link settings; these are manual-only and do not perform account changes.
 - Launch an optional cross-platform Tkinter desktop workbench.
 - Use the native Android companion for offline scope validation, checklist export, file hashing, and manual observations.
 - Generate JSON and HTML assessment reports.
@@ -54,12 +55,14 @@ Start from `config/codm-global-test.example.json` and follow `docs/TEST_PLAN_COD
 2. Copy `config/codm-global-test.example.json` to `scope.json`; edit its private authorization reference and test-account alias.
 3. Run diagnostics: `evo-unlink doctor`
 4. Validate scope: `evo-unlink validate-scope scope.json`
-5. Generate and validate the structured checklist: `evo-unlink test-plan --scope scope.json --out evidence/test-plan.json` then `evo-unlink validate-plan evidence/test-plan.json`
-6. Launch the desktop workbench: `evo-unlink gui`
-7. Discover devices: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/android-devices.json`
-8. Export installed CODM Global APK splits from one selected device using `adb-export-codm-global`.
-9. Inventory and decompile APKs, then analyze the completed JADX output.
-10. Record observations, hash evidence, and generate the report.
+5. Inspect supported provider semantics: `evo-unlink providers`.
+6. Generate a provider-aware manual work order: `evo-unlink unlink-plan --scope scope.json --provider multiple --out evidence/unlink-work-order.json`.
+7. Generate and validate the structured checklist: `evo-unlink test-plan --scope scope.json --out evidence/test-plan.json` then `evo-unlink validate-plan evidence/test-plan.json`
+8. Launch the desktop workbench: `evo-unlink gui`
+9. Discover devices: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/android-devices.json`
+10. Export installed CODM Global APK splits from one selected device using `adb-export-codm-global`.
+11. Inventory and decompile APKs, then analyze the completed JADX output.
+12. Record observations, hash evidence, and generate the report.
 
 Windows users can create a venv with `py -m venv .venv` and activate `.venv\Scripts\Activate.ps1`.
 
