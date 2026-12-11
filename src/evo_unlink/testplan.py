@@ -72,7 +72,8 @@ def validate_test_plan(data):
         not isinstance(aliases, list)
         or not aliases
         or any(not isinstance(alias, str) or not alias.strip() for alias in aliases)
-        or len(set(aliases)) != len(aliases)
+        or any(alias != alias.strip() for alias in aliases if isinstance(alias, str))
+        or len({alias.strip() for alias in aliases if isinstance(alias, str)}) != len(aliases)
     ):
         raise ValueError("account_aliases must contain unique, non-empty aliases.")
     if data.get("execution_mode") != "manual_authorized_test_only":
