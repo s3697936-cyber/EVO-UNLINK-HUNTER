@@ -28,7 +28,7 @@ def test_parser_exposes_existing_and_new_commands():
         if isinstance(action, cli.argparse._SubParsersAction)
     )
     for command in (
-        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "providers", "unlink-plan",
+        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "security-plan", "validate-security-plan", "cp-lab", "providers", "unlink-plan",
         "capabilities", "preflight", "audit-event", "audit-verify", "evidence-receipt",
         "verify-receipt", "apk-inventory",
         "jadx-decompile", "analyze-jadx", "adb-devices",
@@ -160,3 +160,27 @@ def test_audit_cli_append_and_verify(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["evo-unlink", "audit-verify", str(path)])
     cli.main()
     assert '"valid": true' in capsys.readouterr().out
+
+
+
+def test_security_plan_command_writes_multi_domain_plan(tmp_path, monkeypatch):
+    scope_path = write_valid_scope(tmp_path)
+    output = tmp_path / "security-plan.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["evo-unlink", "security-plan", "--scope", str(scope_path), "--out", str(output)],
+    )
+    cli.main()
+    plan = json.loads(output.read_text(encoding="utf-8"))
+    assert len(plan["domains"]) == 12
+    assert len(plan["cases"]) >= 35
+    assert plan["execution_enabled"] is False
+
+
+def test_cp_lab_command_runs_offline_suite(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["evo-unlink", "cp-lab"])
+    cli.main()
+    result = json.loads(capsys.readouterr().out)
+    assert result["failed"] == 0
+    assert result["network_requests_sent"] is False
+    assert result["live_cp_balances_changed"] is False
