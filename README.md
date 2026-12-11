@@ -97,3 +97,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-windows.ps1 gui
 ```
 
 The setup script creates a project-local virtual environment and installs the package and development tests. ADB and JADX remain optional external tools; the diagnostics command reports whether they are available.
+
+
+## Offline provider-link lifecycle lab
+
+Run `evo-unlink unlink-lab` to exercise a synthetic unlink/rollback lifecycle in memory. It validates confirmation handling, idempotency, rollback, and no-live-side-effect invariants. It is a local simulator only; it does not unlink a CODM account or contact any provider.
