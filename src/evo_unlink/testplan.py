@@ -1,4 +1,4 @@
-"""Generate a repeatable, non-invasive assessment checklist from the test matrix."""
+"""Generate and validate a repeatable, non-invasive assessment checklist."""
 from datetime import datetime, timezone
 
 CASES = (
@@ -18,18 +18,24 @@ CASES = (
     ("LINK-14", "Auditability", "Successful and rejected changes produce attributable audit records."),
 )
 STATUSES = {"not_run", "pass", "fail", "blocked", "inconclusive"}
+SERVER_CONFIRMATIONS = {"yes", "no", "unknown"}
+_CASE_BY_ID = {case[0]: case for case in CASES}
 
 
 def build_test_plan(case_id, account_aliases):
     if not isinstance(case_id, str) or not case_id.strip():
         raise ValueError("case_id is required.")
+    if isinstance(account_aliases, (str, bytes)):
+        raise ValueError("account_aliases must be a sequence of aliases, not a string.")
     aliases = list(account_aliases)
     if not aliases or any(not isinstance(x, str) or not x.strip() for x in aliases):
         raise ValueError("At least one non-empty test-account alias is required.")
+    if len(set(aliases)) != len(aliases):
+        raise ValueError("Test-account aliases must be unique.")
     return {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "case_id": case_id,
+        "case_id": case_id.strip(),
         "account_aliases": aliases,
         "execution_mode": "manual_authorized_test_only",
         "cases": [
@@ -58,17 +64,42 @@ def build_test_plan(case_id, account_aliases):
 def validate_test_plan(data):
     if not isinstance(data, dict) or data.get("schema_version") != 1:
         raise ValueError("Unsupported test-plan document.")
-    if not isinstance(data.get("cases"), list):
-        raise ValueError("cases must be a list.")
+    if not isinstance(data.get("case_id"), str) or not data["case_id"].strip():
+        raise ValueError("case_id must be a non-empty string.")
+    aliases = data.get("account_aliases")
+    if (
+        not isinstance(aliases, list)
+        or not aliases
+        or any(not isinstance(alias, str) or not alias.strip() for alias in aliases)
+        or len(set(aliases)) != len(aliases)
+    ):
+        raise ValueError("account_aliases must contain unique, non-empty aliases.")
+    if data.get("execution_mode") != "manual_authorized_test_only":
+        raise ValueError("Unsupported test-plan execution mode.")
+    if not isinstance(data.get("guardrails"), list) or not data["guardrails"]:
+        raise ValueError("guardrails must be a non-empty list.")
+    cases = data.get("cases")
+    if not isinstance(cases, list) or len(cases) != len(CASES):
+        raise ValueError("A complete test plan must contain exactly 14 cases.")
     seen = set()
-    for item in data["cases"]:
-        if not isinstance(item, dict) or item.get("id") not in {case[0] for case in CASES}:
+    for item in cases:
+        if not isinstance(item, dict) or item.get("id") not in _CASE_BY_ID:
             raise ValueError("Unknown or malformed test case.")
-        if item["id"] in seen:
+        case_id = item["id"]
+        if case_id in seen:
             raise ValueError("Duplicate test case ID.")
-        seen.add(item["id"])
+        seen.add(case_id)
         if item.get("status") not in STATUSES:
-            raise ValueError(f"Invalid status for {item['id']}.")
-        if item.get("server_side_confirmation") not in {"yes", "no", "unknown"}:
-            raise ValueError(f"Invalid server confirmation for {item['id']}.")
+            raise ValueError(f"Invalid status for {case_id}.")
+        if item.get("server_side_confirmation") not in SERVER_CONFIRMATIONS:
+            raise ValueError(f"Invalid server confirmation for {case_id}.")
+        if item.get("observed_result") is not None and not isinstance(item["observed_result"], str):
+            raise ValueError(f"observed_result must be text or null for {case_id}.")
+        evidence = item.get("evidence_references")
+        if not isinstance(evidence, list) or any(
+            not isinstance(ref, str) or not ref.strip() for ref in evidence
+        ):
+            raise ValueError(f"evidence_references must be a list of non-empty strings for {case_id}.")
+    if seen != set(_CASE_BY_ID):
+        raise ValueError("Test plan is missing one or more required case IDs.")
     return True
