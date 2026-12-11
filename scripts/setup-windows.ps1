@@ -10,6 +10,10 @@ if ($pythonLauncher) {
     if ($LASTEXITCODE -eq 0) {
         & py -3.11 -m venv .venv
     } else {
+        & py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3,11) else 1)"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Python 3.11 or newer is required. Install a supported Python version and rerun this script."
+        }
         & py -3 -m venv .venv
     }
 } elseif ($pythonCommand) {
