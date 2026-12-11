@@ -102,13 +102,15 @@
       "automation": "manual_only",
       "authoritative_for": "Only the link state and actions explicitly exposed by the installed CODM Global client or official CODM support.",
       "steps": [
-        "Open CODM Global using the scoped test account and inspect its account/link settings.",
-        "Record provider names exactly as displayed; do not infer provider identity from an icon or remembered login method.",
-        "Use only a documented in-game unlink control or an official support workflow that applies to this account.",
-        "Capture provider confirmation and obtain independent server-side confirmation if the program supplies it."
+        "Open CODM Global using the scoped test account and identify the exact relationship type before testing.",
+        "COD Mobile Help currently states that an Activision account linked in-game cannot be unlinked through the documented flow.",
+        "Do not infer that Facebook, Google Play, Game Center, or other social sign-in links share the same unlink semantics.",
+        "For the in-game Activision relationship, stop before attempting a state change and use official CODM support or a program-provided test workflow.",
+        "Record the support response or program-provided server-side evidence without treating a local UI change as proof."
       ],
       "constraints": [
-        "Available sign-in/link providers can vary by game build, region, platform, and account history.",
+        "COD Mobile Help says an Activision account linked in-game cannot be unlinked through the documented flow; verify current support guidance for the exact account and build.",
+        "Available social sign-in providers can vary by game build, region, platform, and account history.",
         "A login button, local logout, cache clear, or removed provider permission is not proof that the game-side account association changed."
       ]
     }
