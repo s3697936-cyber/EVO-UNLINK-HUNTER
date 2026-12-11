@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from evo_unlink.testplan import CASES, build_test_plan, validate_test_plan
+from evo_unlink.testplan import build_test_plan, validate_test_plan
 
 
 def test_builds_fourteen_manual_cases():
