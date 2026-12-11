@@ -44,3 +44,33 @@ def test_hash_rejects_invalid_chunk_size(tmp_path):
     item.write_text("evidence", encoding="utf-8")
     with pytest.raises(ValueError):
         sha256_file(item, 0)
+
+
+def test_manifest_refuses_symlink_output_target(tmp_path):
+    vault = tmp_path / "vault"
+    vault.mkdir()
+    outside = tmp_path / "outside.json"
+    outside.write_text("preserve me", encoding="utf-8")
+    link = vault / "manifest.json"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available on this runner.")
+    with pytest.raises(ValueError, match="must not traverse a symbolic link"):
+        build_manifest(vault, link)
+    assert outside.read_text(encoding="utf-8") == "preserve me"
+
+
+def test_manifest_refuses_symlink_parent_directory(tmp_path):
+    vault = tmp_path / "vault"
+    vault.mkdir()
+    outside_dir = tmp_path / "outside"
+    outside_dir.mkdir()
+    link_dir = vault / "export"
+    try:
+        link_dir.symlink_to(outside_dir, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available on this runner.")
+    with pytest.raises(ValueError, match="must not traverse a symbolic link"):
+        build_manifest(vault, link_dir / "manifest.json")
+    assert list(outside_dir.iterdir()) == []
