@@ -113,7 +113,8 @@ PROVIDERS = {
             "Capture the provider confirmation and then obtain independent server-side confirmation if the program supplies it.",
         ],
         "constraints": [
-            "Available sign-in/link providers can vary by game build, region, platform, and account history.",
+            "COD Mobile Help says an Activision account linked in-game cannot be unlinked through the documented flow; verify current support guidance for the exact account and build.",
+            "Available social sign-in providers can vary by game build, region, platform, and account history.",
             "A login button, local logout, cache clear, or removed provider permission is not proof that the game-side account association changed.",
         ],
     },
