@@ -54,7 +54,7 @@ Start from `config/codm-global-test.example.json` and follow `docs/TEST_PLAN_COD
 2. Copy `config/codm-global-test.example.json` to `scope.json`; edit its private authorization reference and test-account alias.
 3. Run diagnostics: `evo-unlink doctor`
 4. Validate scope: `evo-unlink validate-scope scope.json`
-5. Generate the structured checklist: `evo-unlink test-plan --scope scope.json --out evidence/test-plan.json`
+5. Generate and validate the structured checklist: `evo-unlink test-plan --scope scope.json --out evidence/test-plan.json` then `evo-unlink validate-plan evidence/test-plan.json`
 6. Launch the desktop workbench: `evo-unlink gui`
 7. Discover devices: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/android-devices.json`
 8. Export installed CODM Global APK splits from one selected device using `adb-export-codm-global`.
