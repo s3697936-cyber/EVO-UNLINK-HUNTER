@@ -53,7 +53,7 @@ The tool records a generated device alias and a truncated hash of the serial, no
 3. Confirm the emulator appears in `adb devices -l`.
 4. Use the same `adb-devices` command as for a physical device.
 
-No APK or agent from this project is installed on Android. The analysis runs on the host computer and uses ADB read-only queries.
+The CODM analysis runs on the host computer and uses ADB read-only queries; no CODM agent or instrumentation is installed. A separate optional offline companion app can be installed on Android for scope validation, file hashing, and manual evidence notes only.
 
 ## Static APK review
 
@@ -69,6 +69,6 @@ The APK is not executed, patched, or repackaged. JADX output may contain proprie
 
 ## Native Android companion
 
-The offline Android app is maintained separately in android-companion/. Build it with Android Studio, Android SDK Platform 35, and JDK 17. It supports strict scope import/validation, manual test-plan export, SHA-256 hashing of explicitly selected files, and local observation notes. It has no Internet permission and does not access CODM private app data or perform unlink operations.
+The offline Android app is maintained separately in android-companion/. Build it with Android Studio, Android SDK Platform 35, JDK 17, and Gradle 8.9. It supports strict scope import/validation, manual test-plan export, SHA-256 hashing of explicitly selected files, and local observation notes. It has no Internet permission and does not access CODM private app data or perform unlink operations.
 
 See android-companion/README.md for the companion-specific details.
