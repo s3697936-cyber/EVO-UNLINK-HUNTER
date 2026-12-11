@@ -35,3 +35,17 @@ JADX documentation: https://github.com/skylot/jadx
 A separate Java/Android application lives in android-companion/. It is deliberately offline-only and uses Android's Storage Access Framework so the operator explicitly chooses every input and output file. It validates a test-only scope, generates the same 14-case manual checklist, hashes selected files using a streaming SHA-256 reader, and stores manual observations in app-private storage until export.
 
 The Android app has no Internet permission and no integration with CODM internals, ADB, Activision APIs, or identity providers. It complements rather than replaces the host CLI.
+
+
+## Multi-provider unlink workflow
+
+The provider catalog distinguishes relationship types rather than pretending every provider has the same unlink API:
+
+- Activision-managed platform links exposed by the Activision Account Linking page.
+- External identity/app authorization managed by Facebook, Google, or Sign in with Apple.
+- Apple Game Center account settings, which are distinct from Sign in with Apple.
+- CODM in-game account-link controls.
+
+The `providers` command lists the catalog. `unlink-plan --provider multiple` creates a single manual work order containing provider-specific management guidance, constraints, and stop conditions. This plan does not execute provider actions. No undocumented endpoints, browser automation, credentials, or session artifacts are part of the implementation.
+
+The work order intentionally defaults to `provider_action_executed=false`, `server_state=unknown`, and `independently_verified=false`. A provider-side authorization revocation must not be conflated with the CODM account's server-side identity mapping.
