@@ -9,13 +9,20 @@ def evaluate_preflight(scope, provider_id="multiple"):
         raise ValueError("A validated test scope object is required.")
     if scope.get("test_only") is not True or scope.get("environment") != "test":
         raise ValueError("Preflight refuses non-test scopes.")
-    aliases = [
-        item.get("alias", "").strip()
-        for item in scope.get("accounts", [])
-        if isinstance(item, dict)
-    ]
-    if not aliases or any(not alias for alias in aliases):
-        raise ValueError("At least one valid test-account alias is required.")
+    accounts = scope.get("accounts")
+    if not isinstance(accounts, list) or not accounts:
+        raise ValueError("At least one test account is required.")
+    if any(
+        not isinstance(item, dict)
+        or item.get("owner_confirmed") is not True
+        or not isinstance(item.get("alias"), str)
+        or not item["alias"].strip()
+        for item in accounts
+    ):
+        raise ValueError("Every test account must be owner-confirmed and have a non-empty alias.")
+    aliases = [item["alias"].strip() for item in accounts]
+    if len(set(aliases)) != len(aliases):
+        raise ValueError("Test-account aliases must be unique.")
 
     missing = []
     auth_ref = scope.get("authorization_reference")
