@@ -6,6 +6,8 @@ from pathlib import Path
 
 from . import __version__, adb, apk, diagnostics, evidence, jadx, observations, report, scope, static_analysis, traffic, verification
 from .testplan import build_test_plan, validate_test_plan
+from .provider_catalog import list_providers
+from .unlink_workflow import build_unlink_plan
 
 
 def write_json(data, output):
@@ -41,6 +43,12 @@ def build_parser():
 
     p = commands.add_parser("validate-plan", help="Validate a completed 14-case test-plan JSON")
     p.add_argument("plan_file")
+
+    p = commands.add_parser("providers", help="List supported account-link provider categories and limitations")
+    p = commands.add_parser("unlink-plan", help="Generate a provider-aware manual unlink work order; performs no account changes")
+    p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
+    p.add_argument("--provider", required=True, choices=["multiple", "activision", "facebook", "google", "apple", "game_center", "codm_game_link"])
+    p.add_argument("--out", default="evidence/unlink-work-order.json")
 
     p = commands.add_parser("apk-inventory")
     p.add_argument("apk_file")
@@ -116,6 +124,11 @@ def main():
             data = json.loads(Path(args.plan_file).read_text(encoding="utf-8"))
             validate_test_plan(data)
             print(f"Test plan valid: {data['case_id']} ({len(data['cases'])} cases)")
+        elif args.command == "providers":
+            write_json({"providers": list_providers()}, None)
+        elif args.command == "unlink-plan":
+            data = scope.load_scope(args.scope)
+            write_json(build_unlink_plan(data, args.provider), args.out)
         elif args.command == "apk-inventory":
             write_json(apk.inventory_apk(args.apk_file), args.out)
         elif args.command == "jadx-decompile":
