@@ -344,7 +344,7 @@ Important distinctions:
 - Facebook and Google settings can revoke third-party app authorization. That does not, by itself, prove the CODM game-side identity association was removed.
 - Sign in with Apple is separate from Apple Game Center. Stopping Sign in with Apple can sign the user out of the app.
 - Game Center sign-out is an OS/account setting, not proof of a per-game CODM unlink.
-- CODM in-game link controls can vary by game build, region, platform, and account history. Record only what the scoped test account actually displays.
+- COD Mobile Help currently says an Activision account linked in-game cannot be unlinked through the documented flow. Stop before state changes for that relationship and use official support or a separately scoped test workflow. Do not assume every social provider follows the same rule.
 
 The generated work order is deliberately manual-only. It does not automate sign-in, consume credentials or one-time codes, call private endpoints, or modify account links. It starts with `provider_action_executed=false` and `server_state=unknown`. Keep those values honest until separately supported evidence exists.
 
