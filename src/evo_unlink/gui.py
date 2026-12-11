@@ -65,7 +65,7 @@ class Workbench:
 
     def _run(self, args):
         def worker():
-            self.status.set("Running: " + " ".join(args))
+            self.root.after(0, self.status.set, "Running: " + " ".join(args))
             try:
                 result = subprocess.run(
                     [sys.executable, "-m", "evo_unlink.cli", *args],
