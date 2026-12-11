@@ -28,7 +28,7 @@ def test_parser_exposes_existing_and_new_commands():
         if isinstance(action, cli.argparse._SubParsersAction)
     )
     for command in (
-        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "apk-inventory",
+        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "providers", "unlink-plan", "apk-inventory",
         "jadx-decompile", "analyze-jadx", "adb-devices",
         "adb-export-codm-global", "analyze-har", "observe", "verify",
         "hash-evidence", "report",
@@ -96,3 +96,36 @@ def test_validate_plan_command_rejects_incomplete_plan(tmp_path, monkeypatch):
         cli.main()
 
     assert error.value.code == 2
+
+
+def test_unlink_plan_command_is_explicitly_manual_and_multi_provider(tmp_path, monkeypatch):
+    scope_path = write_valid_scope(tmp_path)
+    output = tmp_path / "work-order.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["evo-unlink", "unlink-plan", "--scope", str(scope_path), "--provider", "multiple", "--out", str(output)],
+    )
+
+    cli.main()
+
+    plan = json.loads(output.read_text(encoding="utf-8"))
+    assert plan["execution_mode"] == "manual_operator_handoff_only"
+    assert plan["provider_action_executed"] is False
+    assert plan["server_state"] == "unknown"
+    assert {item["id"] for item in plan["provider_work_orders"]} == {
+        "activision", "facebook", "google", "apple", "game_center", "codm_game_link"
+    }
+
+
+def test_unlink_plan_command_rejects_non_test_scope(tmp_path, monkeypatch):
+    scope_path = tmp_path / "out_of_scope.json"
+    scope_path.write_text(json.dumps({"test_only": False, "environment": "production"}), encoding="utf-8")
+    output = tmp_path / "must-not-exist.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["evo-unlink", "unlink-plan", "--scope", str(scope_path), "--provider", "multiple", "--out", str(output)],
+    )
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2
+    assert not output.exists()
