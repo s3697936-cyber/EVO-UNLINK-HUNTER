@@ -8,7 +8,8 @@ This is an evidence and analysis workbench. It does not implement authentication
 
 - **[Complete cross-platform user guide](docs/USER_GUIDE.md)** — Windows 10/11 (PowerShell and CMD), Kali, Ubuntu/Debian, macOS, physical Android, Android Emulator, setup, troubleshooting, and evidence handling.
 - **[Desktop assessment workbench](docs/WORKBENCH.md)** — graphical interface and test-plan workflow.
-- **[Native Android companion](android-companion/README.md)** — offline scope validation, test-plan export, SHA-256 file hashing, and local observation records.
+- **[Native Android companion](android-companion/README.md)** — offline scope validation, test-plan and multi-provider work-order export, SHA-256 file hashing, and local observation records.
+- **[Provider integration and test gates](docs/PROVIDER_INTEGRATION.md)** — capability status, preflight requirements, adapter contract, and evidence verification limits.
 - [Platform-specific setup](docs/PLATFORMS.md)
 - [CODM Global test plan](docs/TEST_PLAN_CODM_GLOBAL.md)
 - [Safety boundaries](docs/SAFETY.md)
