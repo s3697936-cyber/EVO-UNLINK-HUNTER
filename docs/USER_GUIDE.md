@@ -347,3 +347,6 @@ Important distinctions:
 - CODM in-game link controls can vary by game build, region, platform, and account history. Record only what the scoped test account actually displays.
 
 The generated work order is deliberately manual-only. It does not automate sign-in, consume credentials or one-time codes, call private endpoints, or modify account links. It starts with `provider_action_executed=false` and `server_state=unknown`. Keep those values honest until separately supported evidence exists.
+
+
+On Android, import and validate the same private test-only scope, then choose **Generate multi-provider unlink work order (manual only)**. The app exports the six-provider catalog and the same explicit non-execution / unknown-state guardrails. It does not perform the unlink.
