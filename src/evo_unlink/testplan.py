@@ -30,6 +30,7 @@ def build_test_plan(case_id, account_aliases):
     aliases = list(account_aliases)
     if not aliases or any(not isinstance(x, str) or not x.strip() for x in aliases):
         raise ValueError("At least one non-empty test-account alias is required.")
+    aliases = [alias.strip() for alias in aliases]
     if len(set(aliases)) != len(aliases):
         raise ValueError("Test-account aliases must be unique.")
     return {
