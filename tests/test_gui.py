@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from evo_unlink.gui import Workbench
 
 
@@ -47,3 +49,13 @@ def test_selected_scope_rejects_non_test_scope(tmp_path, monkeypatch):
     assert result is None
     assert errors
     assert errors[0][0] == "Invalid scope"
+
+
+def test_provider_work_order_builder_rejects_unowned_scope(tmp_path):
+    from evo_unlink.unlink_workflow import build_unlink_plan
+
+    path = write_scope(tmp_path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["accounts"][0]["owner_confirmed"] = False
+    with pytest.raises(ValueError, match="owner-confirmed"):
+        build_unlink_plan(data, "multiple")
