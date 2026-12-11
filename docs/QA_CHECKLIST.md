@@ -28,7 +28,7 @@ From a clean checkout and a fresh virtual environment:
 5. Run python -m build.
 6. Install the wheel from dist/ into a clean environment and run evo-unlink --version.
 7. Run evo-unlink doctor.
-8. Validate a private test scope and generate a 14-case test plan.
+8. Validate a private test scope, generate a 14-case test plan, and run validate-plan on the saved file.
 9. Open the GUI in a real graphical session; verify diagnostics, invalid-scope rejection, valid-scope acceptance, ADB no-device behavior, and test-plan saving.
 
 ## Native Android device validation
@@ -71,4 +71,4 @@ Do not mark the project production-ready if any of these remain unresolved:
 
 ## Explicit non-goals of this release
 
-There is no native Android companion, no verified Activision server API integration, no automated unlink operation, and no independent server-state oracle in this repository. Those are not silently implied by passing local tests.
+The native Android companion is an offline evidence utility only. There is no verified Activision server API integration, no automated unlink operation, and no independent server-state oracle in this repository. Those are not silently implied by passing local tests.
