@@ -30,7 +30,7 @@ def test_parser_exposes_existing_and_new_commands():
     for command in (
         "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "security-plan", "validate-security-plan", "cp-lab", "providers", "unlink-plan",
         "capabilities", "preflight", "audit-event", "audit-verify", "evidence-receipt",
-        "verify-receipt", "apk-inventory",
+        "verify-receipt", "analyze-apk", "apk-inventory",
         "jadx-decompile", "analyze-jadx", "adb-devices",
         "adb-export-codm-global", "analyze-har", "observe", "verify",
         "hash-evidence", "report",
