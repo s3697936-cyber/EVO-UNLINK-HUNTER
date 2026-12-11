@@ -46,7 +46,7 @@ Start from `config/codm-global-test.example.json` and follow `docs/TEST_PLAN_COD
 - Optional Android SDK Platform Tools (adb) for device inventory and scoped APK export.
 - Optional JADX on PATH for static decompilation.
 - Optional Tkinter for the desktop UI (usually included with Windows Python; on Debian/Kali/Ubuntu install `python3-tk`).
-- Android Studio / Android SDK Platform 35 / JDK 17 to build the native Android companion.
+- Android Studio / Android SDK Platform 35 / JDK 17 / Gradle 8.9 to build the native Android companion.
 
 ## Quick start
 
