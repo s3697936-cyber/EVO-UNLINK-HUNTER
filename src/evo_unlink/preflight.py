@@ -28,8 +28,23 @@ def evaluate_preflight(scope, provider_id="multiple"):
     auth_ref = scope.get("authorization_reference")
     if not isinstance(auth_ref, str) or not auth_ref.strip() or "REPLACE_WITH" in auth_ref:
         missing.append("authorization_reference must point to the private authorization record")
-    if STATE_CHANGE_ACTIVITY not in scope.get("allowed_activities", []):
+    activities = scope.get("allowed_activities")
+    if not isinstance(activities, list) or STATE_CHANGE_ACTIVITY not in activities:
         missing.append(f"allowed_activities must explicitly include {STATE_CHANGE_ACTIVITY}")
+    authorization_scope = scope.get("authorization_scope")
+    authorized_providers = (
+        authorization_scope.get("providers", [])
+        if isinstance(authorization_scope, dict) else []
+    )
+    authorized_actions = (
+        authorization_scope.get("actions", [])
+        if isinstance(authorization_scope, dict) else []
+    )
+    required_providers = [item["provider"] for item in capability_matrix(provider_id)]
+    if not isinstance(authorized_providers, list) or not set(required_providers).issubset(set(authorized_providers)):
+        missing.append("authorization_scope.providers must explicitly cover every selected provider")
+    if not isinstance(authorized_actions, list) or "unlink_test" not in authorized_actions:
+        missing.append("authorization_scope.actions must explicitly include unlink_test")
     if scope.get("change_authorized") is not True:
         missing.append("change_authorized must be true for this exact test scope")
     rollback = scope.get("rollback_plan")
