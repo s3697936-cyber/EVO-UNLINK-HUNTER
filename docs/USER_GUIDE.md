@@ -28,7 +28,7 @@ Required:
 Optional:
 - Android SDK Platform-Tools (provides `adb`) for a phone or emulator.
 - JADX for local APK decompilation.
-- Android Studio only if you want to create and run an emulator.
+- Android Studio / Android SDK Platform 35 / JDK 17 / Gradle 8.9 to build the native companion or create and run an emulator.
 
 No paid service, cloud server, API key, or Google Drive connection is required for the current local workflow.
 
@@ -262,7 +262,43 @@ HAR files can contain credentials and session secrets. Keep the original capture
 
 Create an evidence manifest and report using the exact options shown by each command's `--help`. Keep generated evidence and reports local and redact them before any external sharing.
 
-## 12. Troubleshooting
+## 12. Generate and maintain the test plan
+
+Validate the private scope before generating the checklist:
+
+```bash
+evo-unlink validate-scope scope.json
+evo-unlink test-plan --scope scope.json --out evidence/test-plan.json
+```
+
+The plan contains 14 manual test cases. It does not execute tests or contact Activision. Validate a saved plan with `evo-unlink validate-plan evidence/test-plan.json`. After an approved manual assessment, update each case's `status`, `observed_result`, `evidence_references`, and `server_side_confirmation` fields. Keep server confirmation as `unknown` unless independent authorized server-side evidence exists. The application validates that the plan contains all 14 required unique case IDs and allowed status values.
+
+## 13. Launch the desktop workbench
+
+```bash
+evo-unlink gui
+```
+
+The GUI provides diagnostics, strict scope validation, read-only ADB inventory, and test-plan generation. It requires a graphical desktop session. On Debian/Kali/Ubuntu, install Tk support with `sudo apt install python3-tk`. If no graphical display is available, use the CLI commands instead.
+
+## 14. Native Android companion
+
+The separate Android project is in the android-companion directory. It is an offline companion for field notes and evidence integrity; it does not control CODM or perform unlink actions.
+
+Build it with Android Studio:
+
+1. Install Android Studio, Android SDK Platform 35, JDK 17, and Gradle 8.9.
+2. Open the android-companion directory as a Gradle project.
+3. Sync the project and select Build → Build Bundle(s) / APK(s) → Build APK(s).
+4. Install the generated debug APK on a test device.
+5. Import the same private scope.json through the system document picker.
+6. Generate the 14-case plan, hash files selected by you, or save manual observations locally.
+
+The app declares no Internet permission and reads only files you explicitly select. Observation logs remain in app-private storage until you export them. It does not read CODM private app data, use ADB, or contact Activision.
+
+The GitHub Actions workflow also builds a debug APK and uploads it as an artifact when the Android project changes. This build artifact is for testing; it is not a production-signed release.
+
+## 15. Troubleshooting
 
 - **`py` or `python` not found (Windows):** reinstall Python 3.11+ and enable PATH, then open a new terminal. Try `py -3 --version`.
 - **`pip` missing:** run pip through the selected interpreter, e.g. `.venv\Scripts\python.exe -m pip --version` or `python -m pip --version`.
@@ -275,7 +311,7 @@ Create an evidence manifest and report using the exact options shown by each com
 - **Scope validation fails:** inspect `scope.json`; preserve the test-only flag and restrictions. Never bypass validation.
 - **Emulator cannot run CODM:** use a physical Android test device; emulator support is not guaranteed.
 
-## 13. What to share with a teammate or ChatGPT
+## 16. What to share with a teammate or ChatGPT
 
 Share the public repository URL and this guide. Do **not** share:
 - Authorization emails/letters or confidential case references.
@@ -285,6 +321,65 @@ Share the public repository URL and this guide. Do **not** share:
 
 A teammate should clone the repository and follow this guide from section 1. They should create their own private scope file and use only their own authorized test setup.
 
-## 14. Current project status
+## 17. Current project status
 
 Passing automated tests and package builds show that the Python project installs and its tested code paths pass CI. They do not prove compatibility with every phone, Android build, emulator, or CODM release. No Activision server-side unlink API integration or unlink action is implemented in this version.
+
+
+## Provider-aware unlink work orders
+
+List the provider categories and their documented limitations:
+
+`evo-unlink providers`
+
+Generate a combined manual work order for the scoped test account:
+
+`evo-unlink unlink-plan --scope scope.json --provider multiple --out evidence/unlink-work-order.json`
+
+You can target one provider by replacing `multiple` with `activision`, `facebook`, `google`, `apple`, `game_center`, or `codm_game_link`.
+
+Important distinctions:
+
+- Activision Account Linking manages only the platform links actually exposed in that account page. Activision documents a 12-month interval for individual platform unlinking and may restrict requests for security reasons.
+- Facebook and Google settings can revoke third-party app authorization. That does not, by itself, prove the CODM game-side identity association was removed.
+- Sign in with Apple is separate from Apple Game Center. Stopping Sign in with Apple can sign the user out of the app.
+- Game Center sign-out is an OS/account setting, not proof of a per-game CODM unlink.
+- COD Mobile Help currently says an Activision account linked in-game cannot be unlinked through the documented flow. Stop before state changes for that relationship and use official support or a separately scoped test workflow. Do not assume every social provider follows the same rule.
+
+The generated work order is deliberately manual-only. It does not automate sign-in, consume credentials or one-time codes, call private endpoints, or modify account links. It starts with `provider_action_executed=false` and `server_state=unknown`. Keep those values honest until separately supported evidence exists.
+
+
+On Android, import and validate the same private test-only scope, then choose **Generate multi-provider unlink work order (manual only)**. The app exports the six-provider catalog and the same explicit non-execution / unknown-state guardrails. It does not perform the unlink.
+
+
+## Preflight, capability checks, audit trail, and evidence receipts
+
+First inspect the operations actually documented for each provider:
+
+`evo-unlink capabilities --provider multiple`
+
+Check whether the private test scope contains the required explicit approvals and rollback material:
+
+`evo-unlink preflight --scope scope.json --provider multiple --out evidence/preflight.json`
+
+The preflight intentionally remains blocked until the scope includes all of the following: a private authorization reference, `provider_unlink_test` in the activity allowlist, `change_authorized: true`, a written rollback plan, and references to pre-change baseline evidence. A passing preflight means only that these local scope gates are present; it does not grant provider authorization or enable automation.
+
+Append a redacted local audit event:
+
+`evo-unlink audit-event --case CASE-1 --provider google --event manual_observation --note "Reviewed provider settings; no game unlink confirmation."`
+
+Verify the local hash chain:
+
+`evo-unlink audit-verify evidence/audit.jsonl`
+
+Create a receipt for a selected evidence file:
+
+`evo-unlink evidence-receipt evidence/support-note.txt --case CASE-1 --provider activision --account-alias TEST-ALIAS --relationship platform_account_unlink --source-kind official_support`
+
+Recheck it later:
+
+`evo-unlink verify-receipt evidence/evidence-receipt.json --evidence-dir evidence`
+
+A receipt confirms only that the file bytes still match the recorded SHA-256 and size. The audit chain detects accidental or unsophisticated edits but is not a digital signature or non-repudiation system. Neither feature authenticates the source or proves server-side unlinking.
+
+The simulator is test-only and always returns `SIMULATED_ONLY`, `provider_action_executed=false`, and `server_state=unknown`. It cannot be used as a real provider action.

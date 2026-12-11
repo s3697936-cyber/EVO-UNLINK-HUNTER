@@ -7,72 +7,98 @@ This is an evidence and analysis workbench. It does not implement authentication
 ## Documentation
 
 - **[Complete cross-platform user guide](docs/USER_GUIDE.md)** — Windows 10/11 (PowerShell and CMD), Kali, Ubuntu/Debian, macOS, physical Android, Android Emulator, setup, troubleshooting, and evidence handling.
+- **[Desktop assessment workbench](docs/WORKBENCH.md)** — graphical interface and test-plan workflow.
+- **[Native Android companion](android-companion/README.md)** — offline scope validation, test-plan and multi-provider work-order export, SHA-256 file hashing, and local observation records.
+- **[Provider integration and test gates](docs/PROVIDER_INTEGRATION.md)** — capability status, preflight requirements, adapter contract, and evidence verification limits.\n- **[Comprehensive testing workflow](docs/COMPREHENSIVE_TESTING.md)** — 12-domain assessment plan and offline CP economy lab.
 - [Platform-specific setup](docs/PLATFORMS.md)
 - [CODM Global test plan](docs/TEST_PLAN_CODM_GLOBAL.md)
 - [Safety boundaries](docs/SAFETY.md)
+- [Quality assurance and release checklist](docs/QA_CHECKLIST.md)
 
 ## Capabilities
+
 - Validate a test-only scope before analysis.
-- Inventory APK archive contents and calculate SHA-256 hashes without modifying the APK; enforce entry-count, uncompressed-size, and compression-ratio limits.
-- Run JADX locally for static APK decompilation into a new output directory (the APK is not executed or modified).
-- Analyze decoded JADX output: package/version metadata, declared permissions, app components, exported flags, intent-filter presence, and a bounded source/class inventory.
-- Summarize HAR traffic offline using exact hostname allowlists; output includes request metadata only and omits header, cookie, query-secret, and body values.
-- Discover Android devices/emulators through read-only ADB commands, recording Android build metadata without retaining raw device serials.
-- Optionally check whether a specified Android package is installed and record its version metadata.
-- Export only CODM Global's installed base/split APK files from one explicitly selected device; hash each copied APK and refuse to overwrite an existing output directory.
-- Record timestamped observations.
-- Follow an advanced account-link security test matrix covering ownership, state transitions, replay resistance, concurrency, isolation, recovery, and auditability.
-- Build a SHA-256 evidence manifest.
-- Record operator-declared server evidence separately from independently verified state. This tool does not independently validate a server-side unlink.
+- Inventory APK archive contents and calculate SHA-256 hashes without modifying the APK.
+- Run JADX locally for static APK decompilation into a new output directory.
+- Analyze decoded JADX output: package/version metadata, permissions, app components, exported flags, and bounded source inventory.
+- Summarize HAR traffic offline using exact hostname allowlists; omit header, cookie, query-secret, and body values.
+- Discover Android devices/emulators through read-only ADB commands, without retaining raw device serials.
+- Optionally check whether a specified Android package is installed and record version metadata.
+- Export only CODM Global installed base/split APK files from one explicitly selected device.
+- Record timestamped observations and hash evidence without following symlinks outside the evidence directory.
+- Generate and validate a 14-case unlink checklist and a comprehensive 12-domain security assessment plan.
+- Generate provider-aware unlink work orders and a provider capability matrix; live provider adapters remain disabled until official, reviewed interfaces exist.
+- Run a preflight gate that requires explicit state-change approval, rollback plan, and baseline evidence before a human may review an active test.
+- Record a local hash-chained audit trail and create SHA-256 evidence receipts without claiming source authenticity or server-state verification.
+- Launch an optional cross-platform Tkinter desktop workbench.
+- Use the native Android companion for offline scope validation, checklist export, multi-provider work-order export, file hashing, and manual observations.
+- Run a seven-check offline CP economy simulator covering synthetic receipt integrity, duplicate delivery, tampering, refund idempotency, and balance invariants.\n- Generate JSON and HTML assessment reports.
+- Separate operator-declared server evidence from independently verified state.
 
 ## Target profile
+
 - Edition: Call of Duty: Mobile Global
-- Android package: \`com.activision.callofduty.shooter\`
+- Android package: `com.activision.callofduty.shooter`
 - Environments: physical Android + Android Emulator
 - Account: tester-controlled authorized test account, represented by an alias only
 
-Start from \`config/codm-global-test.example.json\` and follow \`docs/TEST_PLAN_CODM_GLOBAL.md\`. Do not commit the completed private scope file, APKs, decompilation output, evidence, reports, or authorization details.
+Start from `config/codm-global-test.example.json` and follow `docs/TEST_PLAN_CODM_GLOBAL.md`. Do not commit the completed private scope file, APKs, decompilation output, evidence, reports, or authorization details.
 
 ## Requirements
+
 - Python 3.11+
 - Optional Android SDK Platform Tools (adb) for device inventory and scoped APK export.
 - Optional JADX on PATH for static decompilation.
-
-## Static analysis interpretation
-
-The \`analyze-jadx\` command accepts a completed JADX output directory and reads only its decoded textual manifest and Java source files. It does not execute app code, inspect local credential/session stores, or extract secrets. Exported components and permissions are review leads only; they are not vulnerabilities by themselves. Binary Android XML that has not been decoded is not supported by this command.
-
-## Local diagnostics
-
-Run \`evo-unlink doctor\` to check the Python runtime and whether ADB/JADX are available on PATH. This does not connect to an Android device.
+- Optional Tkinter for the desktop UI (usually included with Windows Python; on Debian/Kali/Ubuntu install `python3-tk`).
+- Android Studio / Android SDK Platform 35 / JDK 17 / Gradle 8.9 to build the native Android companion.
 
 ## Quick start
-1. Create a virtual environment and install: \`python -m pip install -e ".[dev]"\`
-2. Copy \`config/codm-global-test.example.json\` to \`scope.json\`, then edit its private authorization reference and test-account alias.
-3. Run: \`evo-unlink doctor\`
-4. Run: \`evo-unlink validate-scope scope.json\`
-5. Discover devices: \`evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/android-devices.json\`
-6. Export CODM Global APK splits from one selected device: \`evo-unlink adb-export-codm-global --serial YOUR_ADB_SERIAL --out-dir analysis/codm-global-apks\`
-7. Inventory each exported APK with \`apk-inventory\`, then decompile the base APK with \`jadx-decompile\`.
-8. Analyze completed JADX output: \`evo-unlink analyze-jadx analysis/jadx --out evidence/static-analysis.json\`.
-9. Record observations with the \`observe\` command.
-10. Hash the evidence directory with \`hash-evidence\`.
-11. Generate JSON or HTML using the \`report\` command.
 
-Windows users can create a venv with \`py -m venv .venv\` and activate \`.venv\\Scripts\\Activate.ps1\`.
+1. Create a virtual environment and install: `python -m pip install -e ".[dev]"`
+2. Copy `config/codm-global-test.example.json` to `scope.json`; edit its private authorization reference and test-account alias.
+3. Run diagnostics: `evo-unlink doctor`
+4. Validate scope: `evo-unlink validate-scope scope.json`
+5. Inspect supported provider semantics: `evo-unlink providers`.
+6. Generate a provider-aware manual work order: `evo-unlink unlink-plan --scope scope.json --provider multiple --out evidence/unlink-work-order.json`.
+7. Generate and validate the structured checklist: `evo-unlink test-plan --scope scope.json --out evidence/test-plan.json` then `evo-unlink validate-plan evidence/test-plan.json`
+8. Launch the desktop workbench: `evo-unlink gui`
+9. Discover devices: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/android-devices.json`
+10. Export installed CODM Global APK splits from one selected device using `adb-export-codm-global`.
+11. Inventory and decompile APKs, then run the complete pipeline with `evo-unlink analyze-apk path\\to\\base.apk --out-dir analysis\\codm-global --out analysis\\codm-global\\assessment.json`.
+12. Run `evo-unlink capabilities --provider multiple` and `evo-unlink preflight --scope scope.json --provider multiple`.
+13. Record observations, create evidence receipts, append audit events, verify the audit chain, hash evidence, and generate the report.
+
+Windows users can create a venv with `py -m venv .venv` and activate `.venv\Scripts\Activate.ps1`.
 
 ## Interpretation rule
 
 Logout, cache clearing, UI changes, or a missing button are not proof of unlinking. A positive result requires independent, authorized server-side evidence. If unavailable, record unknown. A manually declared evidence source is not independently verified by this tool.
 
-## Platforms
+## Current limitations
 
-The Python core is cross-platform: Linux/Kali and Windows. ADB can communicate with physical Android devices and emulators after the user approves debugging. Device discovery, package metadata, and APK export are read-only from the device. See \`docs/PLATFORMS.md\` and \`docs/TEST_PLAN_CODM_GLOBAL.md\`.
-
-## Status
-
-The repository contains analysis, acquisition, and evidence tooling for the selected CODM Global Android package. It does not contain a CODM-specific server API integration or an unlink operation; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
+The desktop UI is a Python/Tkinter front-end. A separate native Android companion now supports offline evidence workflows, but it is not an ADB host or a native unlink client. The unlink checklist and multi-domain plan are assessment plans, not automated tests against Activision. The CP lab is a local in-memory simulator using synthetic receipts; it does not contact CODM, payment providers, or live CP balances. The repository has no verified CODM server API integration or unlink operation; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
 
 ## Security
 
-Use only test accounts you control and assets explicitly in scope. Never commit APKs, JADX output, HAR/PCAP captures, secrets, evidence, or reports. See \`docs/SAFETY.md\` and \`docs/ARCHITECTURE.md\`.
+Use only test accounts you control and assets explicitly in scope. Never commit APKs, JADX output, HAR/PCAP captures, secrets, evidence, or reports. See `docs/SAFETY.md` and `docs/ARCHITECTURE.md`.
+\n\n## Comprehensive security plan\n\n`evo-unlink security-plan --scope scope.json` generates a structured 12-domain assessment plan covering account linking, authentication, sessions, authorization, API security, CP economy, device binding, Android client integrity, privacy, tamper-resistance, resilience, and account recovery. Validate it with `evo-unlink validate-security-plan evidence/security-plan.json`.\n\n## Offline CP economy lab\n\n`evo-unlink cp-lab` runs seven automated invariants against a local in-memory ledger: synthetic receipt validation, duplicate transaction handling, altered amount rejection, forged signature rejection, transaction-ID collision rejection, refund idempotency, and non-negative balances. Receipts are signed with an ephemeral local key. No network requests, live accounts, payment provider, or live CP balance are involved. Passing these tests validates the simulator only, not CODM's production implementation.\n
+
+## One-command APK assessment
+
+`evo-unlink analyze-apk path/to/base.apk --out-dir analysis/codm-global --out analysis/codm-global/assessment.json` runs APK hashing/inventory, JADX decompilation, and static manifest/source inventory in one workflow. It refuses to overwrite an existing output directory. The report includes package/version, permissions, exported components, intent-filter/deep-link metadata, application security flags, and review indicators. The APK is never executed and no account or network operation is performed.
+
+## Windows first run
+
+From the repository root in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\run-windows.ps1 gui
+```
+
+The setup script creates a project-local virtual environment and installs the package and development tests. ADB and JADX remain optional external tools; the diagnostics command reports whether they are available.
+
+
+## Offline provider-link lifecycle lab
+
+Run `evo-unlink unlink-lab` to exercise a synthetic unlink/rollback lifecycle in memory. It validates confirmation handling, idempotency, rollback, and no-live-side-effect invariants. It is a local simulator only; it does not unlink a CODM account or contact any provider.

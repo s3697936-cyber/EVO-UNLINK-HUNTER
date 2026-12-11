@@ -61,5 +61,13 @@
     "cache_clear_is_server_proof": false,
     "unknown_is_acceptable_when_server_evidence_is_unavailable": true,
     "independent_server_side_evidence_required_for_positive_unlink_claim": true
+  },
+  "change_authorized": false,
+  "rollback_plan": "",
+  "pre_change_state_evidence": [],
+  "preflight_note": "The example intentionally blocks state-changing tests. Populate authorization_scope.providers and actions only for providers and unlink_test actions explicitly covered by your private authorization; do not infer that one provider's approval covers another.",
+  "authorization_scope": {
+    "providers": [],
+    "actions": []
   }
 }

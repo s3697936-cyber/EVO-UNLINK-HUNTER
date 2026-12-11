@@ -43,6 +43,9 @@ def load_scope(path):
         raise ScopeError(
             "Every test account must have a non-empty alias and owner_confirmed=true."
         )
+    aliases = [account["alias"].strip() for account in accounts]
+    if len(set(aliases)) != len(aliases):
+        raise ScopeError("Test-account aliases must be unique after trimming whitespace.")
 
     activities = data.get("allowed_activities")
     if not isinstance(activities, list) or not all(

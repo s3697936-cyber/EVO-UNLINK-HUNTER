@@ -24,3 +24,8 @@ reports/
 *token*
 *secret*
 *credential*
+
+# Android Studio / Gradle local state
+.gradle/
+.idea/
+local.properties
