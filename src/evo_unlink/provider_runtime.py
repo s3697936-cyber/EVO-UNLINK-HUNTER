@@ -13,7 +13,7 @@ from .provider_catalog import resolve_providers
 class ProviderCapability:
     provider_id: str
     execution: str
-    game_link_unlink_supported: bool | None
+    documented_operation: str
     server_verification: str
     rationale: str
 
@@ -75,27 +75,27 @@ class ProviderSimulator:
 
 _CAPABILITIES = {
     "activision": ProviderCapability(
-        "activision", "manual_official_account_ui", True, "unavailable",
+        "activision", "manual_official_account_ui", "platform_account_unlink_only", "unavailable",
         "Public help documents unlinking certain platform accounts, not a public API for CODM social links.",
     ),
     "facebook": ProviderCapability(
-        "facebook", "manual_official_permission_settings", False, "unavailable",
+        "facebook", "manual_official_permission_settings", "revoke_app_authorization_only", "unavailable",
         "Removing an app authorization is not proof that CODM removed its game-side identity mapping.",
     ),
     "google": ProviderCapability(
-        "google", "manual_official_permission_settings", False, "unavailable",
+        "google", "manual_official_permission_settings", "remove_google_connection_only", "unavailable",
         "Google connection removal is not proof that CODM removed its game-side identity mapping.",
     ),
     "apple": ProviderCapability(
-        "apple", "manual_official_permission_settings", False, "unavailable",
+        "apple", "manual_official_permission_settings", "stop_sign_in_with_apple_only", "unavailable",
         "Stopping Sign in with Apple is not proof that CODM removed its game-side identity mapping.",
     ),
     "game_center": ProviderCapability(
-        "game_center", "manual_device_account_settings", None, "unavailable",
+        "game_center", "manual_device_account_settings", "device_account_setting_only", "unavailable",
         "Device-wide Game Center sign-out is not a per-game unlink confirmation.",
     ),
     "codm_game_link": ProviderCapability(
-        "codm_game_link", "official_support_only", False, "unavailable",
+        "codm_game_link", "official_support_only", "not_documented_as_supported", "unavailable",
         "COD Mobile Help says an Activision account linked in-game cannot be unlinked through the documented flow.",
     ),
 }
@@ -107,7 +107,7 @@ def capability_matrix(provider_id="multiple"):
         {
             "provider": item["id"],
             "execution": _CAPABILITIES[item["id"]].execution,
-            "game_link_unlink_supported": _CAPABILITIES[item["id"]].game_link_unlink_supported,
+            "documented_operation": _CAPABILITIES[item["id"]].documented_operation,
             "server_verification": _CAPABILITIES[item["id"]].server_verification,
             "rationale": _CAPABILITIES[item["id"]].rationale,
             "live_adapter_registered": False,
