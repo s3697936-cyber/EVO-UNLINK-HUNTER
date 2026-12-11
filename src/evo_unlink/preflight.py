@@ -41,9 +41,17 @@ def evaluate_preflight(scope, provider_id="multiple"):
         if isinstance(authorization_scope, dict) else []
     )
     required_providers = [item["provider"] for item in capability_matrix(provider_id)]
-    if not isinstance(authorized_providers, list) or not set(required_providers).issubset(set(authorized_providers)):
+    if (
+        not isinstance(authorized_providers, list)
+        or not all(isinstance(item, str) for item in authorized_providers)
+        or not set(required_providers).issubset(set(authorized_providers))
+    ):
         missing.append("authorization_scope.providers must explicitly cover every selected provider")
-    if not isinstance(authorized_actions, list) or "unlink_test" not in authorized_actions:
+    if (
+        not isinstance(authorized_actions, list)
+        or not all(isinstance(item, str) for item in authorized_actions)
+        or "unlink_test" not in authorized_actions
+    ):
         missing.append("authorization_scope.actions must explicitly include unlink_test")
     if scope.get("change_authorized") is not True:
         missing.append("change_authorized must be true for this exact test scope")
