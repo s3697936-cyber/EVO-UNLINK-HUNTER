@@ -33,7 +33,7 @@ From a clean checkout and a fresh virtual environment:
 
 ## Native Android device validation
 
-Install the debug artifact on a test device. Verify scope import rejects invalid/non-test files, accepts the supplied test-only example after its private reference is filled in, creates the 14-case plan, hashes a selected file correctly, and saves/exports observations. Verify the app has no Internet permission and does not request CODM app-private access.
+Install the debug artifact on a test device. Verify scope import rejects invalid/non-test files, accepts the supplied test-only example after its private reference is filled in, creates the 14-case plan, exports a six-provider manual work order with provider_action_executed=false and server_state=unknown, hashes a selected file correctly, and saves/exports observations. Verify the app has no Internet permission and does not request CODM app-private access.
 
 ## Physical Android validation
 
