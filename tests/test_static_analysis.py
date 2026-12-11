@@ -89,3 +89,13 @@ def test_manifest_rejects_dtd_and_entity_declarations(tmp_path):
     )
     with pytest.raises(ValueError, match="DTD and entity"):
         analyze_jadx_output(tmp_path)
+
+
+def test_source_inventory_enforces_aggregate_size_limit(tmp_path, monkeypatch):
+    import evo_unlink.static_analysis as module
+
+    root = tmp_path / "jadx"
+    _write_project(root, "<manifest package='com.example'/>")
+    monkeypatch.setattr(module, "_MAX_TOTAL_SOURCE_BYTES", 1)
+    with pytest.raises(ValueError, match="aggregate safety limit"):
+        analyze_jadx_output(root)
