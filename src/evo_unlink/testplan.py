@@ -97,6 +97,9 @@ def validate_test_plan(data):
         ):
             raise ValueError("Unknown or malformed test case.")
         case_id = item["id"]
+        expected = _CASE_BY_ID[case_id]
+        if item.get("area") != expected[1] or item.get("objective") != expected[2]:
+            raise ValueError(f"Case definition was modified for {case_id}.")
         if case_id in seen:
             raise ValueError("Duplicate test case ID.")
         seen.add(case_id)
