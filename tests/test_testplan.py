@@ -60,3 +60,17 @@ def test_accepts_operator_updates_without_claiming_independent_verification():
     updated["cases"][0]["server_side_confirmation"] = "unknown"
     assert validate_test_plan(updated)
     assert updated["cases"][0]["server_side_confirmation"] == "unknown"
+
+
+def test_rejects_modified_canonical_case_definition():
+    plan = build_test_plan("CASE-1", ["TEST-ACCOUNT-01"])
+    plan["cases"][0]["objective"] = "Changed objective"
+    with pytest.raises(ValueError, match="Case definition was modified"):
+        validate_test_plan(plan)
+
+
+def test_rejects_untrimmed_or_normalized_duplicate_aliases():
+    plan = build_test_plan("CASE-1", ["TEST-ACCOUNT-01"])
+    plan["account_aliases"] = ["TEST-ACCOUNT-01", " TEST-ACCOUNT-01 "]
+    with pytest.raises(ValueError, match="unique, non-empty aliases"):
+        validate_test_plan(plan)
