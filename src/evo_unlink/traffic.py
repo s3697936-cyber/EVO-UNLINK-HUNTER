@@ -18,9 +18,10 @@ _MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 def _safe_path(path):
     parts = []
     for segment in path.split("/"):
-        if (
-            _ID_SEGMENT.fullmatch(segment)
-            or _EMAIL_SEGMENT.fullmatch(segment)
+        if _ID_SEGMENT.fullmatch(segment):
+            parts.append("{id}")
+        elif (
+            _EMAIL_SEGMENT.fullmatch(segment)
             or _OPAQUE_SEGMENT.fullmatch(segment)
             or _SENSITIVE_SEGMENT.search(segment)
         ):
