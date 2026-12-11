@@ -28,3 +28,10 @@ UI state and server state are independent. Never infer a server-side unlink from
 ## External tools
 ADB documentation: https://developer.android.com/tools/adb
 JADX documentation: https://github.com/skylot/jadx
+
+
+## Native Android companion
+
+A separate Java/Android application lives in android-companion/. It is deliberately offline-only and uses Android's Storage Access Framework so the operator explicitly chooses every input and output file. It validates a test-only scope, generates the same 14-case manual checklist, hashes selected files using a streaming SHA-256 reader, and stores manual observations in app-private storage until export.
+
+The Android app has no Internet permission and no integration with CODM internals, ADB, Activision APIs, or identity providers. It complements rather than replaces the host CLI.
