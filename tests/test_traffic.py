@@ -64,3 +64,32 @@ def test_har_entry_limit(tmp_path):
     path = _har(tmp_path / "large.har", [{}] * 20001)
     with pytest.raises(ValueError, match="too many"):
         analyze_har(path, ["api.example.test"])
+
+
+
+def test_har_redacts_opaque_and_sensitive_path_segments(tmp_path):
+    path = _har(tmp_path / "path-secrets.har", [{
+        "request": {
+            "method": "GET",
+            "url": "https://api.example.test/v1/users/person@example.test/reset/AbCdEf0123456789AbCdEf0123456789",
+        },
+        "response": {"status": 200},
+    }])
+    result = analyze_har(path, ["api.example.test"])
+    assert result["entries"][0]["path"] == "/v1/users/{redacted}/{redacted}/{redacted}"
+
+
+def test_har_rejects_malformed_entry_shapes(tmp_path):
+    path = _har(tmp_path / "bad-entry.har", ["not-an-entry"])
+    with pytest.raises(ValueError, match="must be an object"):
+        analyze_har(path, ["api.example.test"])
+
+
+def test_har_rejects_excessive_query_parameter_count(tmp_path):
+    query = "&".join(f"p{i}=x" for i in range(201))
+    path = _har(tmp_path / "too-many-params.har", [{
+        "request": {"url": f"https://api.example.test/path?{query}"},
+        "response": {},
+    }])
+    with pytest.raises(ValueError, match="malformed URL or excessive query"):
+        analyze_har(path, ["api.example.test"])
