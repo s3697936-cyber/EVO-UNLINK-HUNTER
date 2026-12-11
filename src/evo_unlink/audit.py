@@ -15,7 +15,7 @@ EVENT_TYPES = {
     "manual_observation",
 }
 _SENSITIVE_KEY = re.compile(r"(password|passcode|cookie|token|secret|authorization|email|player.?id|session)", re.I)
-_SENSITIVE_VALUE = re.compile(r"(bearer\\s+|eyJ[a-zA-Z0-9_-]{10,}\\.|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,})", re.I)
+_SENSITIVE_VALUE = re.compile(r"(bearer\s+|eyJ[a-zA-Z0-9_-]{10,}\.|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})", re.I)
 
 
 def _canonical(record):
@@ -95,6 +95,6 @@ def append_audit_event(path, case_id, provider, event_type, note, evidence_refs=
     record_body["sequence"] = current["records"] + 1
     record_body["previous_hash"] = current["last_hash"]
     record_body["record_hash"] = hashlib.sha256(_canonical(record_body)).hexdigest()
-    with destination.open("a", encoding="utf-8", newline="\\n") as stream:
-        stream.write(json.dumps(record_body, ensure_ascii=False, sort_keys=True) + "\\n")
+    with destination.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(record_body, ensure_ascii=False, sort_keys=True) + "\n")
     return record_body
