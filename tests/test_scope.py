@@ -46,3 +46,10 @@ def test_rejects_malformed_scope_fields(tmp_path, field, value):
     data[field] = value
     with pytest.raises(ScopeError):
         load_scope(write_scope(tmp_path, data))
+
+
+def test_rejects_duplicate_account_aliases_after_trimming(tmp_path):
+    data = valid_scope()
+    data["accounts"].append({"alias": " C-1 ", "owner_confirmed": True})
+    with pytest.raises(ScopeError, match="aliases must be unique"):
+        load_scope(write_scope(tmp_path, data))
