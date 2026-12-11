@@ -14,6 +14,7 @@ from .audit import append_audit_event, verify_audit_log
 from .evidence_receipt import create_receipt, verify_receipt
 from .security_matrix import build_security_plan, validate_security_plan
 from .cp_lab import run_cp_integrity_suite
+from .apk_assessment import analyze_apk
 
 
 def write_json(data, output):
@@ -97,6 +98,12 @@ def build_parser():
     p = commands.add_parser("verify-receipt", help="Recheck evidence-file integrity against a receipt")
     p.add_argument("receipt_file")
     p.add_argument("--evidence-dir", required=True)
+
+    p = commands.add_parser("analyze-apk", help="Run the complete read-only APK inventory, JADX, and static-analysis pipeline")
+    p.add_argument("apk_file")
+    p.add_argument("--out-dir", required=True, help="New output directory; existing paths are never overwritten")
+    p.add_argument("--timeout", type=int, default=180)
+    p.add_argument("--out", help="Optional JSON report path; defaults to stdout")
 
     p = commands.add_parser("apk-inventory")
     p.add_argument("apk_file")
@@ -217,6 +224,8 @@ def main():
             write_json(result, None)
             if not result["valid"]:
                 raise ValueError("Evidence receipt does not match the current file.")
+        elif args.command == "analyze-apk":
+            write_json(analyze_apk(args.apk_file, args.out_dir, args.timeout), args.out)
         elif args.command == "apk-inventory":
             write_json(apk.inventory_apk(args.apk_file), args.out)
         elif args.command == "jadx-decompile":
