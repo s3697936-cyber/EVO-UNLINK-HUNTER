@@ -26,7 +26,9 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Export only CODM Global installed base/split APK files from one explicitly selected device.
 - Record timestamped observations and hash evidence without following symlinks outside the evidence directory.
 - Generate and validate a complete 14-case manual test plan, including case uniqueness, statuses, and evidence-reference shape.
-- Generate provider-aware unlink work orders for Activision, Facebook, Google, Apple, Game Center, and CODM in-game link settings; these are manual-only and do not perform account changes.
+- Generate provider-aware unlink work orders and a provider capability matrix; live provider adapters remain disabled until official, reviewed interfaces exist.
+- Run a preflight gate that requires explicit state-change approval, rollback plan, and baseline evidence before a human may review an active test.
+- Record a local hash-chained audit trail and create SHA-256 evidence receipts without claiming source authenticity or server-state verification.
 - Launch an optional cross-platform Tkinter desktop workbench.
 - Use the native Android companion for offline scope validation, checklist export, multi-provider work-order export, file hashing, and manual observations.
 - Generate JSON and HTML assessment reports.
@@ -62,7 +64,8 @@ Start from `config/codm-global-test.example.json` and follow `docs/TEST_PLAN_COD
 9. Discover devices: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/android-devices.json`
 10. Export installed CODM Global APK splits from one selected device using `adb-export-codm-global`.
 11. Inventory and decompile APKs, then analyze the completed JADX output.
-12. Record observations, hash evidence, and generate the report.
+12. Run `evo-unlink capabilities --provider multiple` and `evo-unlink preflight --scope scope.json --provider multiple`.
+13. Record observations, create evidence receipts, append audit events, verify the audit chain, hash evidence, and generate the report.
 
 Windows users can create a venv with `py -m venv .venv` and activate `.venv\Scripts\Activate.ps1`.
 
