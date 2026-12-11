@@ -8,6 +8,10 @@ from . import __version__, adb, apk, diagnostics, evidence, jadx, observations, 
 from .testplan import build_test_plan, validate_test_plan
 from .provider_catalog import list_providers
 from .unlink_workflow import build_unlink_plan
+from .provider_runtime import capability_matrix
+from .preflight import evaluate_preflight
+from .audit import append_audit_event, verify_audit_log
+from .evidence_receipt import create_receipt, verify_receipt
 
 
 def write_json(data, output):
@@ -49,6 +53,39 @@ def build_parser():
     p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
     p.add_argument("--provider", required=True, choices=["multiple", "activision", "facebook", "google", "apple", "game_center", "codm_game_link"])
     p.add_argument("--out", default="evidence/unlink-work-order.json")
+
+    p = commands.add_parser("capabilities", help="Show documented provider operations and available adapters")
+    p.add_argument("--provider", default="multiple", choices=["multiple", "activision", "facebook", "google", "apple", "game_center", "codm_game_link"])
+    p.add_argument("--out")
+
+    p = commands.add_parser("preflight", help="Check test-scope approvals and rollback prerequisites; performs no action")
+    p.add_argument("--scope", required=True)
+    p.add_argument("--provider", default="multiple", choices=["multiple", "activision", "facebook", "google", "apple", "game_center", "codm_game_link"])
+    p.add_argument("--out", default="evidence/preflight.json")
+
+    p = commands.add_parser("audit-event", help="Append a redacted hash-chained local audit event")
+    p.add_argument("--case", required=True)
+    p.add_argument("--provider", required=True)
+    p.add_argument("--event", required=True, choices=["preflight_completed", "operator_reviewed", "test_blocked", "provider_confirmation_recorded", "server_evidence_attached", "manual_observation"])
+    p.add_argument("--note", required=True)
+    p.add_argument("--evidence-ref", action="append", default=[])
+    p.add_argument("--out", default="evidence/audit.jsonl")
+
+    p = commands.add_parser("audit-verify", help="Verify the local audit hash chain")
+    p.add_argument("audit_file")
+
+    p = commands.add_parser("evidence-receipt", help="Create a SHA-256 receipt for one evidence file")
+    p.add_argument("evidence_file")
+    p.add_argument("--case", required=True)
+    p.add_argument("--provider", required=True)
+    p.add_argument("--account-alias", required=True)
+    p.add_argument("--relationship", required=True)
+    p.add_argument("--source-kind", required=True, choices=["official_portal", "official_support", "program_attestation", "test_environment_log", "manual_capture"])
+    p.add_argument("--out", default="evidence/evidence-receipt.json")
+
+    p = commands.add_parser("verify-receipt", help="Recheck evidence-file integrity against a receipt")
+    p.add_argument("receipt_file")
+    p.add_argument("--evidence-dir", required=True)
 
     p = commands.add_parser("apk-inventory")
     p.add_argument("apk_file")
@@ -129,6 +166,33 @@ def main():
         elif args.command == "unlink-plan":
             data = scope.load_scope(args.scope)
             write_json(build_unlink_plan(data, args.provider), args.out)
+        elif args.command == "capabilities":
+            write_json({"providers": capability_matrix(args.provider)}, args.out)
+        elif args.command == "preflight":
+            data = scope.load_scope(args.scope)
+            write_json(evaluate_preflight(data, args.provider), args.out)
+        elif args.command == "audit-event":
+            record = append_audit_event(
+                args.out, args.case, args.provider, args.event, args.note, args.evidence_ref
+            )
+            print(json.dumps(record, ensure_ascii=False, indent=2))
+        elif args.command == "audit-verify":
+            result = verify_audit_log(args.audit_file)
+            write_json(result, None)
+            if not result["valid"]:
+                raise ValueError("Audit log integrity check failed.")
+        elif args.command == "evidence-receipt":
+            receipt = create_receipt(
+                args.evidence_file, args.case, args.provider, args.account_alias,
+                args.relationship, args.source_kind
+            )
+            write_json(receipt, args.out)
+        elif args.command == "verify-receipt":
+            receipt = json.loads(Path(args.receipt_file).read_text(encoding="utf-8"))
+            result = verify_receipt(receipt, args.evidence_dir)
+            write_json(result, None)
+            if not result["valid"]:
+                raise ValueError("Evidence receipt does not match the current file.")
         elif args.command == "apk-inventory":
             write_json(apk.inventory_apk(args.apk_file), args.out)
         elif args.command == "jadx-decompile":
