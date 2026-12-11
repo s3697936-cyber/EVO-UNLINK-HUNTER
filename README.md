@@ -11,6 +11,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 - [Platform-specific setup](docs/PLATFORMS.md)
 - [CODM Global test plan](docs/TEST_PLAN_CODM_GLOBAL.md)
 - [Safety boundaries](docs/SAFETY.md)
+- [Quality assurance and release checklist](docs/QA_CHECKLIST.md)
 
 ## Capabilities
 
@@ -22,8 +23,8 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Discover Android devices/emulators through read-only ADB commands, without retaining raw device serials.
 - Optionally check whether a specified Android package is installed and record version metadata.
 - Export only CODM Global installed base/split APK files from one explicitly selected device.
-- Record timestamped observations and hash evidence.
-- Generate a structured 14-case manual test plan.
+- Record timestamped observations and hash evidence without following symlinks outside the evidence directory.
+- Generate and validate a complete 14-case manual test plan, including case uniqueness, statuses, and evidence-reference shape.
 - Launch an optional cross-platform Tkinter desktop workbench.
 - Generate JSON and HTML assessment reports.
 - Separate operator-declared server evidence from independently verified state.
