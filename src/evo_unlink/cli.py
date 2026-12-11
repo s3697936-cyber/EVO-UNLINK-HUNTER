@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, adb, apk, diagnostics, evidence, jadx, observations, report, scope, static_analysis, traffic, verification
+from .testplan import build_test_plan
 
 
 def write_json(data, output):
@@ -29,8 +30,14 @@ def build_parser():
     p = commands.add_parser("doctor", help="Check local Python, ADB, and JADX prerequisites")
     p.add_argument("--out")
 
+    p = commands.add_parser("gui", help="Launch the optional desktop assessment workbench")
+
     p = commands.add_parser("validate-scope")
     p.add_argument("scope_file")
+
+    p = commands.add_parser("test-plan", help="Generate a 14-case manual assessment checklist")
+    p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
+    p.add_argument("--out", default="evidence/test-plan.json")
 
     p = commands.add_parser("apk-inventory")
     p.add_argument("apk_file")
@@ -70,11 +77,7 @@ def build_parser():
     p = commands.add_parser("verify")
     p.add_argument("--case", required=True)
     p.add_argument("--ui-state", required=True)
-    p.add_argument(
-        "--server-state",
-        choices=sorted(verification.VALID_SERVER_STATES),
-        default="unknown",
-    )
+    p.add_argument("--server-state", choices=sorted(verification.VALID_SERVER_STATES), default="unknown")
     p.add_argument("--server-source", default="")
     p.add_argument("--out")
 
@@ -96,9 +99,16 @@ def main():
     try:
         if args.command == "doctor":
             write_json(diagnostics.collect_diagnostics(), args.out)
+        elif args.command == "gui":
+            from .gui import main as gui_main
+            gui_main()
         elif args.command == "validate-scope":
             data = scope.load_scope(args.scope_file)
             print(f"Scope valid: {data['case_id']} ({len(data['assets'])} asset(s))")
+        elif args.command == "test-plan":
+            data = scope.load_scope(args.scope)
+            aliases = [account["alias"] for account in data["accounts"]]
+            write_json(build_test_plan(data["case_id"], aliases), args.out)
         elif args.command == "apk-inventory":
             write_json(apk.inventory_apk(args.apk_file), args.out)
         elif args.command == "jadx-decompile":
