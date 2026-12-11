@@ -324,3 +324,26 @@ A teammate should clone the repository and follow this guide from section 1. The
 ## 17. Current project status
 
 Passing automated tests and package builds show that the Python project installs and its tested code paths pass CI. They do not prove compatibility with every phone, Android build, emulator, or CODM release. No Activision server-side unlink API integration or unlink action is implemented in this version.
+
+
+## Provider-aware unlink work orders
+
+List the provider categories and their documented limitations:
+
+`evo-unlink providers`
+
+Generate a combined manual work order for the scoped test account:
+
+`evo-unlink unlink-plan --scope scope.json --provider multiple --out evidence/unlink-work-order.json`
+
+You can target one provider by replacing `multiple` with `activision`, `facebook`, `google`, `apple`, `game_center`, or `codm_game_link`.
+
+Important distinctions:
+
+- Activision Account Linking manages only the platform links actually exposed in that account page. Activision documents a 12-month interval for individual platform unlinking and may restrict requests for security reasons.
+- Facebook and Google settings can revoke third-party app authorization. That does not, by itself, prove the CODM game-side identity association was removed.
+- Sign in with Apple is separate from Apple Game Center. Stopping Sign in with Apple can sign the user out of the app.
+- Game Center sign-out is an OS/account setting, not proof of a per-game CODM unlink.
+- CODM in-game link controls can vary by game build, region, platform, and account history. Record only what the scoped test account actually displays.
+
+The generated work order is deliberately manual-only. It does not automate sign-in, consume credentials or one-time codes, call private endpoints, or modify account links. It starts with `provider_action_executed=false` and `server_state=unknown`. Keep those values honest until separately supported evidence exists.
