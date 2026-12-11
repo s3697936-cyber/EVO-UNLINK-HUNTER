@@ -59,3 +59,12 @@ def test_provider_work_order_builder_rejects_unowned_scope(tmp_path):
     data["accounts"][0]["owner_confirmed"] = False
     with pytest.raises(ValueError, match="owner-confirmed"):
         build_unlink_plan(data, "multiple")
+
+
+
+def test_unlink_lab_button_handler_runs_offline_command():
+    workbench = object.__new__(Workbench)
+    calls = []
+    workbench._run = lambda args: calls.append(args)
+    workbench._unlink_lab()
+    assert calls == [["unlink-lab"]]
