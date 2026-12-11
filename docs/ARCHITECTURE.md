@@ -20,7 +20,7 @@ Evidence directory -> SHA-256 manifest.
 Authorized server evidence -> explicit status: confirmed, not confirmed, or unknown.
 
 ## Platform strategy
-Linux/Kali and Windows use the same Python CLI. Physical Android devices and emulators connect through host ADB; no agent is installed on Android. A future GUI can wrap the CLI without moving secrets or captures to a cloud service.
+Linux/Kali and Windows use the same Python CLI. Physical Android devices and emulators connect through host ADB for read-only inventory and APK export. A separate offline Android companion supports selected-file hashing and manual observations, but does not instrument CODM or perform account operations.
 
 ## Verification model
 UI state and server state are independent. Never infer a server-side unlink from logout, cache clearing, a missing provider button, or a local screen change. Without a trusted authorized server-side source, the result is unknown.
