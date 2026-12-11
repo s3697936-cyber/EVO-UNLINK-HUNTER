@@ -172,10 +172,13 @@ public final class MainActivity extends Activity {
 
     private JSONObject validateScope(String raw) throws JSONException {
         JSONObject scope = new JSONObject(raw);
-        if (!scope.optBoolean("test_only", false) || !"test".equals(scope.optString("environment"))) {
+        if (!Boolean.TRUE.equals(scope.opt("test_only"))
+            || !(scope.opt("environment") instanceof String)
+            || !"test".equals(scope.optString("environment"))) {
             throw new IllegalArgumentException("Scope must set test_only=true and environment=test.");
         }
-        String caseId = scope.optString("case_id", "").trim();
+        Object caseIdValue = scope.opt("case_id");
+        String caseId = caseIdValue instanceof String ? ((String) caseIdValue).trim() : "";
         if (caseId.isEmpty()) {
             throw new IllegalArgumentException("Scope case_id is missing.");
         }
@@ -186,8 +189,9 @@ public final class MainActivity extends Activity {
         }
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.optJSONObject(i);
-            if (asset == null || asset.optString("identifier", "").trim().isEmpty()) {
-                throw new IllegalArgumentException("Every scoped asset needs a non-empty identifier.");
+            Object identifier = asset == null ? null : asset.opt("identifier");
+            if (!(identifier instanceof String) || ((String) identifier).trim().isEmpty()) {
+                throw new IllegalArgumentException("Every scoped asset needs a non-empty string identifier.");
             }
         }
 
@@ -198,14 +202,16 @@ public final class MainActivity extends Activity {
         Set<String> aliases = new HashSet<>();
         for (int i = 0; i < accounts.length(); i++) {
             JSONObject account = accounts.optJSONObject(i);
-            if (account == null
-                || !account.optBoolean("owner_confirmed", false)
-                || account.optString("alias", "").trim().isEmpty()) {
+            Object ownerConfirmed = account == null ? null : account.opt("owner_confirmed");
+            Object aliasValue = account == null ? null : account.opt("alias");
+            if (!Boolean.TRUE.equals(ownerConfirmed)
+                || !(aliasValue instanceof String)
+                || ((String) aliasValue).trim().isEmpty()) {
                 throw new IllegalArgumentException(
-                    "Every account needs a non-empty alias and owner_confirmed=true."
+                    "Every account needs a string alias and boolean owner_confirmed=true."
                 );
             }
-            String alias = account.optString("alias").trim();
+            String alias = ((String) aliasValue).trim();
             if (!aliases.add(alias)) {
                 throw new IllegalArgumentException("Test-account aliases must be unique.");
             }
@@ -234,6 +240,7 @@ public final class MainActivity extends Activity {
         if (!recognized) {
             throw new IllegalArgumentException("Scope does not enable a recognized safe activity.");
         }
+        scope.put("case_id", caseId);
         return scope;
     }
 
