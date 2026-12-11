@@ -65,5 +65,9 @@
   "change_authorized": false,
   "rollback_plan": "",
   "pre_change_state_evidence": [],
-  "preflight_note": "The example intentionally blocks state-changing tests. Add provider_unlink_test and set change_authorized=true only after the exact test action, account, provider and rollback procedure are approved."
+  "preflight_note": "The example intentionally blocks state-changing tests. Populate authorization_scope.providers and actions only for providers and unlink_test actions explicitly covered by your private authorization; do not infer that one provider's approval covers another.",
+  "authorization_scope": {
+    "providers": [],
+    "actions": []
+  }
 }
