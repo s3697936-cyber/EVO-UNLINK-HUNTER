@@ -76,22 +76,33 @@ def validate_test_plan(data):
         raise ValueError("account_aliases must contain unique, non-empty aliases.")
     if data.get("execution_mode") != "manual_authorized_test_only":
         raise ValueError("Unsupported test-plan execution mode.")
-    if not isinstance(data.get("guardrails"), list) or not data["guardrails"]:
-        raise ValueError("guardrails must be a non-empty list.")
+    guardrails = data.get("guardrails")
+    if (
+        not isinstance(guardrails, list)
+        or not guardrails
+        or any(not isinstance(item, str) or not item.strip() for item in guardrails)
+    ):
+        raise ValueError("guardrails must be a non-empty list of non-empty strings.")
     cases = data.get("cases")
     if not isinstance(cases, list) or len(cases) != len(CASES):
         raise ValueError("A complete test plan must contain exactly 14 cases.")
     seen = set()
     for item in cases:
-        if not isinstance(item, dict) or item.get("id") not in _CASE_BY_ID:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("id"), str)
+            or item["id"] not in _CASE_BY_ID
+        ):
             raise ValueError("Unknown or malformed test case.")
         case_id = item["id"]
         if case_id in seen:
             raise ValueError("Duplicate test case ID.")
         seen.add(case_id)
-        if item.get("status") not in STATUSES:
+        status = item.get("status")
+        if not isinstance(status, str) or status not in STATUSES:
             raise ValueError(f"Invalid status for {case_id}.")
-        if item.get("server_side_confirmation") not in SERVER_CONFIRMATIONS:
+        confirmation = item.get("server_side_confirmation")
+        if not isinstance(confirmation, str) or confirmation not in SERVER_CONFIRMATIONS:
             raise ValueError(f"Invalid server confirmation for {case_id}.")
         if item.get("observed_result") is not None and not isinstance(item["observed_result"], str):
             raise ValueError(f"observed_result must be text or null for {case_id}.")
