@@ -287,7 +287,7 @@ The separate Android project is in the android-companion directory. It is an off
 
 Build it with Android Studio:
 
-1. Install Android Studio, Android SDK Platform 35, and JDK 17.
+1. Install Android Studio, Android SDK Platform 35, JDK 17, and Gradle 8.9.
 2. Open the android-companion directory as a Gradle project.
 3. Sync the project and select Build → Build Bundle(s) / APK(s) → Build APK(s).
 4. Install the generated debug APK on a test device.
