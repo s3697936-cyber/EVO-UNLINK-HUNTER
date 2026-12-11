@@ -22,3 +22,10 @@ Do not commit APKs, traffic captures, personal data, credentials, account identi
 
 ## Stop conditions
 Stop if the target is outside written scope, a real user's account is encountered, service instability appears, or an action could change a production account. Obtain renewed written scope before expanding activities.
+
+
+## Provider-specific unlink semantics
+
+A provider-side permission revocation is not necessarily a game-side account unlink. The provider catalog keeps these separate and generates manual-only work orders. In particular, Sign in with Apple and Game Center are separate Apple services; Google Sign in, Google Account Linking, and Google Play Games must not be treated as interchangeable; Facebook app authorization revocation is not proof that CODM removed a Facebook identity mapping.
+
+The tool does not automate any provider's login or confirmation UI and does not call undocumented endpoints. If a provider exposes no documented control for the exact relationship, stop and use the official game/provider support route.
