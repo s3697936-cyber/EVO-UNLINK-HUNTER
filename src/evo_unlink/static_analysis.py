@@ -3,19 +3,14 @@
 This module parses only the decoded text manifest and inventories source files.
 It does not execute app code, inspect credential stores, or extract secrets.
 """
-import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 _ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
-_CLASS_RE = re.compile(
-    r"^\s*(?:public\s+|protected\s+|private\s+)?"
-    r"(?:abstract\s+|final\s+)?class\s+([A-Za-z_$][\w$]*)",
-    re.MULTILINE,
-)
 _MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 _MAX_SOURCE_FILES = 100_000
 _MAX_TOTAL_SOURCE_BYTES = 256 * 1024 * 1024
+_MAX_SOURCE_FILE_BYTES = 5 * 1024 * 1024
 
 
 def _android_attr(element, name):
@@ -40,7 +35,8 @@ def _parse_manifest(path):
     if path.stat().st_size > _MAX_MANIFEST_BYTES:
         raise ValueError("Decoded AndroidManifest.xml exceeds the 2 MiB safety limit.")
     raw = path.read_bytes()
-    if re.search(rb"<!\s*(?:DOCTYPE|ENTITY)\b", raw, re.IGNORECASE):
+    upper_raw = raw.upper()
+    if b"<!DOCTYPE" in upper_raw or b"<!ENTITY" in upper_raw:
         raise ValueError("DTD and entity declarations are not supported in AndroidManifest.xml.")
     try:
         root = ET.fromstring(raw)
@@ -83,6 +79,19 @@ def _parse_manifest(path):
     }
 
 
+def _declared_class_names(content):
+    names = set()
+    for line in content.splitlines():
+        if "class " not in line:
+            continue
+        candidate = line.split("class ", 1)[1].strip().split(None, 1)[0]
+        candidate = candidate.split("<", 1)[0].rstrip("{")
+        if candidate and (candidate[0].isalpha() or candidate[0] in "_$"):
+            if all(char.isalnum() or char in "_$" for char in candidate):
+                names.add(candidate)
+    return names
+
+
 def analyze_jadx_output(output_dir):
     """Return a metadata-only inventory from a completed JADX output directory."""
     root = Path(output_dir).expanduser().resolve()
@@ -113,12 +122,12 @@ def analyze_jadx_output(output_dir):
     class_names = set()
     for path in source_files:
         try:
-            if path.stat().st_size > 5 * 1024 * 1024:
+            if path.stat().st_size > _MAX_SOURCE_FILE_BYTES:
                 continue
             content = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        class_names.update(_CLASS_RE.findall(content))
+        class_names.update(_declared_class_names(content))
     return {
         "analysis_type": "decoded_manifest_and_source_inventory",
         "read_only": True,
