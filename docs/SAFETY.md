@@ -50,3 +50,8 @@ The local audit hash chain is useful for detecting edits, but it is not cryptogr
 ## COD Mobile in-game Activision link
 
 The COD Mobile Help Center article currently states that an Activision account linked in-game cannot be unlinked through the documented in-game flow. Do not try to bypass that restriction. Stop and use official support or a separately provided, explicitly scoped test workflow. This statement is specific to the in-game Activision link described by that article; it does not establish the behavior of every social login provider or every game build.
+
+
+## CP economy testing
+
+The repository's CP economy tests run only in an in-memory simulator with synthetic receipts and an ephemeral local signing key. They do not connect to CODM, payment processors, or live balances. Do not interpret simulator success as a production finding. Any future server-side test adapter must target an explicitly provisioned staging environment with synthetic accounts, test payment instruments, bounded request budgets, reset/rollback controls, and independent authorization for the payment system itself.
