@@ -223,8 +223,11 @@ public final class MainActivity extends Activity {
         allowed.add("evidence_integrity");
         boolean recognized = false;
         for (int i = 0; i < activities.length(); i++) {
-            String activity = activities.optString(i, "");
-            if (allowed.contains(activity)) {
+            Object value = activities.opt(i);
+            if (!(value instanceof String)) {
+                throw new IllegalArgumentException("Every allowed activity must be a string.");
+            }
+            if (allowed.contains((String) value)) {
                 recognized = true;
             }
         }
@@ -241,7 +244,7 @@ public final class MainActivity extends Activity {
         JSONArray aliases = new JSONArray();
         JSONArray accounts = validatedScope.getJSONArray("accounts");
         for (int i = 0; i < accounts.length(); i++) {
-            aliases.put(accounts.getJSONObject(i).getString("alias"));
+            aliases.put(accounts.getJSONObject(i).getString("alias").trim());
         }
 
         JSONArray cases = new JSONArray();
@@ -260,7 +263,7 @@ public final class MainActivity extends Activity {
         JSONObject plan = new JSONObject();
         plan.put("schema_version", 1);
         plan.put("generated_at", Instant.now().toString());
-        plan.put("case_id", validatedScope.getString("case_id"));
+        plan.put("case_id", validatedScope.getString("case_id").trim());
         plan.put("account_aliases", aliases);
         plan.put("execution_mode", "manual_authorized_test_only");
         plan.put("cases", cases);
@@ -406,6 +409,7 @@ public final class MainActivity extends Activity {
         try {
             if (requestCode == REQUEST_SCOPE) {
                 String raw = readText(uri, MAX_SCOPE_BYTES);
+                validatedScope = null;
                 validatedScope = validateScope(raw);
                 caseIdInput.setText(validatedScope.optString("case_id", "CODM-GLOBAL-TEST"));
                 setStatus("Scope validated: " + validatedScope.optString("case_id"));
