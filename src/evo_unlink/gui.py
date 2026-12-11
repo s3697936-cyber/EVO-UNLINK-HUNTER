@@ -8,6 +8,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from .scope import load_scope
 from .testplan import build_test_plan
+from .unlink_workflow import build_unlink_plan
 
 
 class Workbench:
@@ -17,6 +18,7 @@ class Workbench:
         root.geometry("820x620")
         root.minsize(680, 480)
         self.scope_path = tk.StringVar()
+        self.provider_selection = tk.StringVar(value="multiple")
         self.status = tk.StringVar(value="Ready — local, read-only assessment tools")
         self._busy = False
         self._action_buttons = []
@@ -47,6 +49,23 @@ class Workbench:
             button = ttk.Button(actions, text=label, command=callback)
             button.pack(fill="x", pady=3)
             self._action_buttons.append(button)
+        provider_frame = ttk.LabelFrame(outer, text="Provider-aware unlink work order (manual only)", padding=10)
+        provider_frame.pack(fill="x", pady=6)
+        ttk.Label(provider_frame, text="Provider").pack(side="left")
+        ttk.Combobox(
+            provider_frame,
+            textvariable=self.provider_selection,
+            state="readonly",
+            values=("multiple", "activision", "facebook", "google", "apple", "game_center", "codm_game_link"),
+            width=22,
+        ).pack(side="left", padx=8)
+        work_order_button = ttk.Button(
+            provider_frame,
+            text="Generate work order",
+            command=self._unlink_plan,
+        )
+        work_order_button.pack(side="left")
+        self._action_buttons.append(work_order_button)
         ttk.Label(outer, text="Output", font=("Segoe UI", 10, "bold")).pack(
             anchor="w", pady=(12, 4)
         )
@@ -141,6 +160,36 @@ class Workbench:
 
     def _adb(self):
         self._run(["adb-devices", "--package", "com.activision.callofduty.shooter"])
+
+    def _unlink_plan(self):
+        data = self._selected_scope()
+        if data is None:
+            return
+        try:
+            plan = build_unlink_plan(data, self.provider_selection.get())
+        except ValueError as exc:
+            messagebox.showerror("Could not create work order", str(exc))
+            return
+        target = filedialog.asksaveasfilename(
+            title="Save provider-aware manual unlink work order",
+            defaultextension=".json",
+            initialfile="evo-unlink-work-order.json",
+            filetypes=[("JSON files", "*.json")],
+        )
+        if not target:
+            return
+        try:
+            with open(target, "w", encoding="utf-8", newline="\\n") as output:
+                json.dump(plan, output, ensure_ascii=False, indent=2)
+                output.write("\\n")
+            self._append(
+                f"Created provider work order: {target}\\n"
+                f"Providers: {len(plan['provider_work_orders'])}\\n"
+                "Manual operator handoff only; no account or network actions performed."
+            )
+            self.status.set("Provider work order saved")
+        except OSError as exc:
+            messagebox.showerror("Could not save work order", str(exc))
 
     def _plan(self):
         data = self._selected_scope()
