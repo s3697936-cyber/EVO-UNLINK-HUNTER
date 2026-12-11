@@ -23,13 +23,17 @@ def write_valid_scope(tmp_path):
 
 def test_parser_exposes_existing_and_new_commands():
     parser = cli.build_parser()
+    choices = next(
+        action.choices for action in parser._actions
+        if isinstance(action, cli.argparse._SubParsersAction)
+    )
     for command in (
         "doctor", "gui", "validate-scope", "test-plan", "apk-inventory",
         "jadx-decompile", "analyze-jadx", "adb-devices",
         "adb-export-codm-global", "analyze-har", "observe", "verify",
         "hash-evidence", "report",
     ):
-        assert command in parser._subparsers._group_actions[0].choices
+        assert command in choices
 
 
 def test_test_plan_command_writes_complete_json(tmp_path, monkeypatch):
