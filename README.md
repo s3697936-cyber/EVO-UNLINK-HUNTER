@@ -8,6 +8,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 
 - **[Complete cross-platform user guide](docs/USER_GUIDE.md)** — Windows 10/11 (PowerShell and CMD), Kali, Ubuntu/Debian, macOS, physical Android, Android Emulator, setup, troubleshooting, and evidence handling.
 - **[Desktop assessment workbench](docs/WORKBENCH.md)** — graphical interface and test-plan workflow.
+- **[Native Android companion](android-companion/README.md)** — offline scope validation, test-plan export, SHA-256 file hashing, and local observation records.
 - [Platform-specific setup](docs/PLATFORMS.md)
 - [CODM Global test plan](docs/TEST_PLAN_CODM_GLOBAL.md)
 - [Safety boundaries](docs/SAFETY.md)
@@ -26,6 +27,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Record timestamped observations and hash evidence without following symlinks outside the evidence directory.
 - Generate and validate a complete 14-case manual test plan, including case uniqueness, statuses, and evidence-reference shape.
 - Launch an optional cross-platform Tkinter desktop workbench.
+- Use the native Android companion for offline scope validation, checklist export, file hashing, and manual observations.
 - Generate JSON and HTML assessment reports.
 - Separate operator-declared server evidence from independently verified state.
 
@@ -44,6 +46,7 @@ Start from `config/codm-global-test.example.json` and follow `docs/TEST_PLAN_COD
 - Optional Android SDK Platform Tools (adb) for device inventory and scoped APK export.
 - Optional JADX on PATH for static decompilation.
 - Optional Tkinter for the desktop UI (usually included with Windows Python; on Debian/Kali/Ubuntu install `python3-tk`).
+- Android Studio / Android SDK Platform 35 / JDK 17 to build the native Android companion.
 
 ## Quick start
 
@@ -66,7 +69,7 @@ Logout, cache clearing, UI changes, or a missing button are not proof of unlinki
 
 ## Current limitations
 
-The desktop UI is a Python/Tkinter front-end, not a native Android application. The 14-case test plan is a structured manual checklist, not an automated test against Activision. The repository has no verified CODM server API integration or unlink operation; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
+The desktop UI is a Python/Tkinter front-end. A separate native Android companion now supports offline evidence workflows, but it is not an ADB host or a native unlink client. The 14-case test plan is a structured manual checklist, not an automated test against Activision. The repository has no verified CODM server API integration or unlink operation; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
 
 ## Security
 
