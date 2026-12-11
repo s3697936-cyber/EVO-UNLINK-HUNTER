@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, adb, apk, diagnostics, evidence, jadx, observations, report, scope, static_analysis, traffic, verification
-from .testplan import build_test_plan
+from .testplan import build_test_plan, validate_test_plan
 
 
 def write_json(data, output):
@@ -38,6 +38,9 @@ def build_parser():
     p = commands.add_parser("test-plan", help="Generate a 14-case manual assessment checklist")
     p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
     p.add_argument("--out", default="evidence/test-plan.json")
+
+    p = commands.add_parser("validate-plan", help="Validate a completed 14-case test-plan JSON")
+    p.add_argument("plan_file")
 
     p = commands.add_parser("apk-inventory")
     p.add_argument("apk_file")
@@ -109,6 +112,10 @@ def main():
             data = scope.load_scope(args.scope)
             aliases = [account["alias"] for account in data["accounts"]]
             write_json(build_test_plan(data["case_id"], aliases), args.out)
+        elif args.command == "validate-plan":
+            data = json.loads(Path(args.plan_file).read_text(encoding="utf-8"))
+            validate_test_plan(data)
+            print(f"Test plan valid: {data['case_id']} ({len(data['cases'])} cases)")
         elif args.command == "apk-inventory":
             write_json(apk.inventory_apk(args.apk_file), args.out)
         elif args.command == "jadx-decompile":
