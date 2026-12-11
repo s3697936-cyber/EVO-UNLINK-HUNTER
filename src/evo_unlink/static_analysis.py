@@ -8,7 +8,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 _ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
-_CLASS_RE = re.compile(r"^\s*(?:public\s+|protected\s+|private\s+)?(?:abstract\s+|final\s+)?class\s+([A-Za-z_$][\w$]*)", re.MULTILINE)
+_CLASS_RE = re.compile(
+    r"^\\s*(?:public\\s+|protected\\s+|private\\s+)?"
+    r"(?:abstract\\s+|final\\s+)?class\\s+([A-Za-z_$][\\w$]*)",
+    re.MULTILINE,
+)
 _MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 _MAX_SOURCE_FILES = 100_000
 
@@ -20,16 +24,25 @@ def _android_attr(element, name):
 def _manifest_path(root):
     candidates = (root / "resources" / "AndroidManifest.xml", root / "AndroidManifest.xml")
     for candidate in candidates:
-        if candidate.is_file() and not candidate.is_symlink():
-            return candidate
-    raise FileNotFoundError("Decoded AndroidManifest.xml not found in JADX output.")
+        if not candidate.is_file() or candidate.is_symlink():
+            continue
+        resolved = candidate.resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError:
+            continue
+        return candidate
+    raise FileNotFoundError("Decoded AndroidManifest.xml not found inside JADX output.")
 
 
 def _parse_manifest(path):
     if path.stat().st_size > _MAX_MANIFEST_BYTES:
         raise ValueError("Decoded AndroidManifest.xml exceeds the 2 MiB safety limit.")
+    raw = path.read_bytes()
+    if re.search(rb"<!\\s*(?:DOCTYPE|ENTITY)\\b", raw, re.IGNORECASE):
+        raise ValueError("DTD and entity declarations are not supported in AndroidManifest.xml.")
     try:
-        root = ET.parse(path).getroot()
+        root = ET.fromstring(raw)
     except ET.ParseError as exc:
         raise ValueError(f"Unable to parse decoded AndroidManifest.xml: {exc}") from exc
     if root.tag != "manifest":
@@ -82,6 +95,11 @@ def analyze_jadx_output(output_dir):
             raise ValueError("JADX sources path must be a real directory, not a symlink.")
         for path in source_root.rglob("*.java"):
             if path.is_symlink():
+                continue
+            resolved = path.resolve()
+            try:
+                resolved.relative_to(root)
+            except ValueError:
                 continue
             if len(source_files) >= _MAX_SOURCE_FILES:
                 raise ValueError("JADX output exceeds the 100,000 source-file safety limit.")
