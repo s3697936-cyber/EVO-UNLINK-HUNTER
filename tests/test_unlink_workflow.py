@@ -9,7 +9,9 @@ def valid_scope():
         "case_id": "MULTI-1",
         "test_only": True,
         "environment": "test",
+        "assets": [{"identifier": "test-app"}],
         "accounts": [{"alias": "TEST-ALIAS", "owner_confirmed": True}],
+        "allowed_activities": ["static_apk_analysis"],
     }
 
 
