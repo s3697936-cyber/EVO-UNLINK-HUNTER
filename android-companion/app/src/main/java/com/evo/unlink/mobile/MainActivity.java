@@ -31,6 +31,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class MainActivity extends Activity {
+    private interface Action {
+        void run() throws Exception;
+    }
+
     private static final int REQUEST_SCOPE = 101;
     private static final int REQUEST_HASH_FILE = 102;
     private static final int REQUEST_SAVE_DOCUMENT = 103;
@@ -134,7 +138,7 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
     }
 
-    private void addButton(LinearLayout parent, String label, Runnable action) {
+    private void addButton(LinearLayout parent, String label, Action action) {
         Button button = new Button(this);
         button.setText(label);
         button.setAllCaps(false);
@@ -180,11 +184,18 @@ public final class MainActivity extends Activity {
         if (assets == null || assets.length() == 0) {
             throw new IllegalArgumentException("Scope must include at least one explicitly scoped asset.");
         }
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject asset = assets.optJSONObject(i);
+            if (asset == null || asset.optString("identifier", "").trim().isEmpty()) {
+                throw new IllegalArgumentException("Every scoped asset needs a non-empty identifier.");
+            }
+        }
 
         JSONArray accounts = scope.optJSONArray("accounts");
         if (accounts == null || accounts.length() == 0) {
             throw new IllegalArgumentException("Scope must include at least one owned test-account alias.");
         }
+        Set<String> aliases = new HashSet<>();
         for (int i = 0; i < accounts.length(); i++) {
             JSONObject account = accounts.optJSONObject(i);
             if (account == null
@@ -193,6 +204,10 @@ public final class MainActivity extends Activity {
                 throw new IllegalArgumentException(
                     "Every account needs a non-empty alias and owner_confirmed=true."
                 );
+            }
+            String alias = account.optString("alias").trim();
+            if (!aliases.add(alias)) {
+                throw new IllegalArgumentException("Test-account aliases must be unique.");
             }
         }
 
@@ -285,6 +300,10 @@ public final class MainActivity extends Activity {
         if (!log.isFile()) {
             throw new IllegalStateException("No local observations have been saved yet.");
         }
+        long size = log.length();
+        if (size > 10L * 1024L * 1024L) {
+            throw new IllegalStateException("Observation log exceeds the 10 MiB export safety limit.");
+        }
         byte[] content = java.nio.file.Files.readAllBytes(log.toPath());
         requestDocumentSave(new String(content, StandardCharsets.UTF_8), "evo-observations.jsonl");
     }
@@ -311,7 +330,7 @@ public final class MainActivity extends Activity {
                 }
                 StringBuilder hex = new StringBuilder();
                 for (byte value : digest.digest()) {
-                    hex.append(String.format("%02x", value));
+                    hex.append(String.format("%02x", value & 0xff));
                 }
                 JSONObject manifest = new JSONObject();
                 manifest.put("algorithm", "SHA-256");
@@ -354,7 +373,7 @@ public final class MainActivity extends Activity {
         pendingDocumentName = fileName;
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/json");
+        intent.setType(fileName.endsWith(".jsonl") ? "application/x-ndjson" : "application/json");
         intent.putExtra(Intent.EXTRA_TITLE, fileName);
         startActivityForResult(intent, REQUEST_SAVE_DOCUMENT);
     }
