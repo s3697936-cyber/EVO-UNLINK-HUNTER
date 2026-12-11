@@ -54,18 +54,67 @@ def _parse_manifest(path):
     sdk = root.find("uses-sdk")
     application = root.find("application")
     components = []
+    app_flags = {}
     if application is not None:
+        app_flags = {
+            "debuggable": _android_attr(application, "debuggable"),
+            "allow_backup": _android_attr(application, "allowBackup"),
+            "uses_cleartext_traffic": _android_attr(application, "usesCleartextTraffic"),
+            "network_security_config": _android_attr(application, "networkSecurityConfig"),
+            "data_extraction_rules": _android_attr(application, "dataExtractionRules"),
+            "full_backup_content": _android_attr(application, "fullBackupContent"),
+        }
         for tag in ("activity", "activity-alias", "service", "receiver", "provider"):
             for element in application.findall(tag):
                 name = _android_attr(element, "name") or ""
                 exported = _android_attr(element, "exported")
+                filters = []
+                for intent_filter in element.findall("intent-filter"):
+                    actions = [
+                        _android_attr(child, "name") for child in intent_filter.findall("action")
+                        if _android_attr(child, "name")
+                    ]
+                    categories = [
+                        _android_attr(child, "name") for child in intent_filter.findall("category")
+                        if _android_attr(child, "name")
+                    ]
+                    data_items = []
+                    for data in intent_filter.findall("data"):
+                        item = {
+                            key: _android_attr(data, key)
+                            for key in ("scheme", "host", "port", "path", "pathPrefix", "mimeType")
+                            if _android_attr(data, key)
+                        }
+                        if item:
+                            data_items.append(item)
+                    filters.append({
+                        "actions": sorted(set(actions)),
+                        "categories": sorted(set(categories)),
+                        "data": data_items,
+                    })
                 components.append({
                     "type": tag,
                     "name": name,
                     "exported": exported,
-                    "has_intent_filter": element.find("intent-filter") is not None,
+                    "has_intent_filter": bool(filters),
+                    "intent_filters": filters,
                 })
     components.sort(key=lambda item: (item["type"], item["name"]))
+    indicators = []
+    if app_flags.get("debuggable") == "true":
+        indicators.append({"id": "debuggable_build", "severity": "high", "detail": "Application debuggable flag is enabled; confirm this is not a production build."})
+    if app_flags.get("uses_cleartext_traffic") == "true":
+        indicators.append({"id": "cleartext_traffic_allowed", "severity": "high", "detail": "Manifest allows cleartext traffic; inspect network security policy and actual traffic."})
+    if app_flags.get("allow_backup") == "true":
+        indicators.append({"id": "application_backup_enabled", "severity": "review", "detail": "Application backup is enabled; verify backup rules exclude sensitive app data."})
+    for component in components:
+        if component["exported"] == "true" and component["has_intent_filter"]:
+            indicators.append({
+                "id": "exported_component_with_intent_filter",
+                "severity": "review",
+                "component": component["name"],
+                "detail": "Externally reachable component candidate; verify permission and input validation. This is not proof of a vulnerability.",
+            })
     return {
         "package": root.attrib.get("package"),
         "version_code": _android_attr(root, "versionCode"),
@@ -74,6 +123,8 @@ def _parse_manifest(path):
         "target_sdk": _android_attr(sdk, "targetSdkVersion") if sdk is not None else None,
         "permissions": permissions,
         "components": components,
+        "application_security_flags": app_flags,
+        "security_indicators": indicators,
         "exported_component_count": sum(item["exported"] == "true" for item in components),
         "components_with_intent_filters": sum(item["has_intent_filter"] for item in components),
     }
