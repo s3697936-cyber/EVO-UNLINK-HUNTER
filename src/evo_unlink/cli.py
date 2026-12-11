@@ -14,6 +14,7 @@ from .audit import append_audit_event, verify_audit_log
 from .evidence_receipt import create_receipt, verify_receipt
 from .security_matrix import build_security_plan, validate_security_plan
 from .cp_lab import run_cp_integrity_suite
+from .unlink_lab import run_unlink_lifecycle_suite
 from .apk_assessment import analyze_apk
 
 
@@ -52,6 +53,8 @@ def build_parser():
     p.add_argument("plan_file")
 
     p = commands.add_parser("cp-lab", help="Run offline synthetic CP economy integrity tests; no network or live accounts")
+
+    commands.add_parser("unlink-lab", help="Run local synthetic provider-link lifecycle tests; no network or live accounts")
 
     p = commands.add_parser("test-plan", help="Generate a 14-case manual assessment checklist")
     p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
@@ -184,6 +187,11 @@ def main():
             write_json(result, None)
             if result["failed"]:
                 raise ValueError("One or more offline CP simulator checks failed.")
+        elif args.command == "unlink-lab":
+            result = run_unlink_lifecycle_suite()
+            write_json(result, None)
+            if result["failed"]:
+                raise ValueError("One or more local unlink lifecycle simulator checks failed.")
         elif args.command == "test-plan":
             data = scope.load_scope(args.scope)
             aliases = [account["alias"] for account in data["accounts"]]
