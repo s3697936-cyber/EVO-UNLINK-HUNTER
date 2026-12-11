@@ -28,7 +28,7 @@ def test_parser_exposes_existing_and_new_commands():
         if isinstance(action, cli.argparse._SubParsersAction)
     )
     for command in (
-        "doctor", "gui", "validate-scope", "test-plan", "apk-inventory",
+        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "apk-inventory",
         "jadx-decompile", "analyze-jadx", "adb-devices",
         "adb-export-codm-global", "analyze-har", "observe", "verify",
         "hash-evidence", "report",
@@ -65,3 +65,34 @@ def test_test_plan_command_rejects_invalid_scope(tmp_path, monkeypatch):
 
     assert error.value.code == 2
     assert not (tmp_path / "plan.json").exists()
+
+
+
+def test_validate_plan_command_accepts_generated_plan(tmp_path, monkeypatch, capsys):
+    from evo_unlink.testplan import build_test_plan
+
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(
+        json.dumps(build_test_plan("CLI-CASE-2", ["TEST-ACCOUNT-2"])),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("sys.argv", ["evo-unlink", "validate-plan", str(plan_path)])
+
+    cli.main()
+
+    assert "Test plan valid: CLI-CASE-2 (14 cases)" in capsys.readouterr().out
+
+
+def test_validate_plan_command_rejects_incomplete_plan(tmp_path, monkeypatch):
+    from evo_unlink.testplan import build_test_plan
+
+    plan = build_test_plan("CLI-CASE-3", ["TEST-ACCOUNT-3"])
+    plan["cases"].pop()
+    plan_path = tmp_path / "bad-plan.json"
+    plan_path.write_text(json.dumps(plan), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["evo-unlink", "validate-plan", str(plan_path)])
+
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+
+    assert error.value.code == 2
