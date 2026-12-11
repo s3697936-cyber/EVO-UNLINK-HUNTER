@@ -262,7 +262,26 @@ HAR files can contain credentials and session secrets. Keep the original capture
 
 Create an evidence manifest and report using the exact options shown by each command's `--help`. Keep generated evidence and reports local and redact them before any external sharing.
 
-## 12. Troubleshooting
+## 12. Generate and maintain the test plan
+
+Validate the private scope before generating the checklist:
+
+```bash
+evo-unlink validate-scope scope.json
+evo-unlink test-plan --scope scope.json --out evidence/test-plan.json
+```
+
+The plan contains 14 manual test cases. It does not execute tests or contact Activision. After an approved manual assessment, update each case's `status`, `observed_result`, `evidence_references`, and `server_side_confirmation` fields. Keep server confirmation as `unknown` unless independent authorized server-side evidence exists. The application validates that the plan contains all 14 required unique case IDs and allowed status values.
+
+## 13. Launch the desktop workbench
+
+```bash
+evo-unlink gui
+```
+
+The GUI provides diagnostics, strict scope validation, read-only ADB inventory, and test-plan generation. It requires a graphical desktop session. On Debian/Kali/Ubuntu, install Tk support with `sudo apt install python3-tk`. If no graphical display is available, use the CLI commands instead.
+
+## 14. Troubleshooting
 
 - **`py` or `python` not found (Windows):** reinstall Python 3.11+ and enable PATH, then open a new terminal. Try `py -3 --version`.
 - **`pip` missing:** run pip through the selected interpreter, e.g. `.venv\Scripts\python.exe -m pip --version` or `python -m pip --version`.
@@ -275,7 +294,7 @@ Create an evidence manifest and report using the exact options shown by each com
 - **Scope validation fails:** inspect `scope.json`; preserve the test-only flag and restrictions. Never bypass validation.
 - **Emulator cannot run CODM:** use a physical Android test device; emulator support is not guaranteed.
 
-## 13. What to share with a teammate or ChatGPT
+## 15. What to share with a teammate or ChatGPT
 
 Share the public repository URL and this guide. Do **not** share:
 - Authorization emails/letters or confidential case references.
@@ -285,6 +304,6 @@ Share the public repository URL and this guide. Do **not** share:
 
 A teammate should clone the repository and follow this guide from section 1. They should create their own private scope file and use only their own authorized test setup.
 
-## 14. Current project status
+## 16. Current project status
 
 Passing automated tests and package builds show that the Python project installs and its tested code paths pass CI. They do not prove compatibility with every phone, Android build, emulator, or CODM release. No Activision server-side unlink API integration or unlink action is implemented in this version.
