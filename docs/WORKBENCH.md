@@ -39,3 +39,8 @@ The generator does not execute tests, send network traffic, log in, or change ac
 ## Limitations
 
 This is a desktop front-end, not a native Android application. Android devices are managed through Android Debug Bridge. A native Android companion would require a separate Android project and signing/build pipeline. The GUI does not automate Activision or identity-provider operations.
+
+
+## Provider-aware work orders
+
+Select a provider from the dropdown (or leave `multiple`) and choose **Generate work order**. The saved JSON contains the provider-specific management steps, relationship semantics, restrictions, and guardrails. This workflow is manual-only; it never signs in, submits an unlink request, or changes account state.
