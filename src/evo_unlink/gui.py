@@ -1,6 +1,7 @@
 """Small cross-platform Tkinter desktop front-end for safe local workflows."""
 import json
 import subprocess
+from pathlib import Path
 import sys
 import threading
 import tkinter as tk
@@ -44,6 +45,9 @@ class Workbench:
             ("Validate scope", self._validate),
             ("List Android devices (read-only)", self._adb),
             ("Generate 14-case test plan", self._plan),
+            ("Generate comprehensive 12-domain plan", self._security_plan),
+            ("Run offline CP integrity lab", self._cp_lab),
+            ("Analyze APK end-to-end (read-only)", self._analyze_apk),
             ("Check provider capabilities", self._capabilities),
             ("Run unlink preflight (no action)", self._preflight),
         ]
@@ -202,6 +206,34 @@ class Workbench:
             self.status.set("Provider work order saved")
         except OSError as exc:
             messagebox.showerror("Could not save work order", str(exc))
+
+    def _security_plan(self):
+        path = self.scope_path.get().strip()
+        if not path:
+            messagebox.showinfo("Scope required", "Choose your private scope.json first.")
+            return
+        self._run(["security-plan", "--scope", path, "--out", "evidence/security-plan.json"])
+
+    def _cp_lab(self):
+        self._run(["cp-lab"])
+
+    def _analyze_apk(self):
+        apk_path = filedialog.askopenfilename(
+            title="Select CODM Global APK or test APK",
+            filetypes=[("Android APK", "*.apk"), ("All files", "*.*")],
+        )
+        if not apk_path:
+            return
+        parent = filedialog.askdirectory(title="Choose a parent folder for the assessment output")
+        if not parent:
+            return
+        output_dir = Path(parent) / (Path(apk_path).stem + "_evo_assessment")
+        report_path = output_dir / "assessment.json"
+        self._run([
+            "analyze-apk", apk_path,
+            "--out-dir", str(output_dir),
+            "--out", str(report_path),
+        ])
 
     def _plan(self):
         data = self._selected_scope()
