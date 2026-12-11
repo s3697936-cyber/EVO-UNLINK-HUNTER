@@ -47,6 +47,7 @@ class Workbench:
             ("Generate 14-case test plan", self._plan),
             ("Generate comprehensive 12-domain plan", self._security_plan),
             ("Run offline CP integrity lab", self._cp_lab),
+            ("Run offline unlink lifecycle lab", self._unlink_lab),
             ("Analyze APK end-to-end (read-only)", self._analyze_apk),
             ("Check provider capabilities", self._capabilities),
             ("Run unlink preflight (no action)", self._preflight),
@@ -216,6 +217,9 @@ class Workbench:
 
     def _cp_lab(self):
         self._run(["cp-lab"])
+
+    def _unlink_lab(self):
+        self._run(["unlink-lab"])
 
     def _analyze_apk(self):
         apk_path = filedialog.askopenfilename(
