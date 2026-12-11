@@ -271,7 +271,7 @@ evo-unlink validate-scope scope.json
 evo-unlink test-plan --scope scope.json --out evidence/test-plan.json
 ```
 
-The plan contains 14 manual test cases. It does not execute tests or contact Activision. After an approved manual assessment, update each case's `status`, `observed_result`, `evidence_references`, and `server_side_confirmation` fields. Keep server confirmation as `unknown` unless independent authorized server-side evidence exists. The application validates that the plan contains all 14 required unique case IDs and allowed status values.
+The plan contains 14 manual test cases. It does not execute tests or contact Activision. Validate a saved plan with `evo-unlink validate-plan evidence/test-plan.json`. After an approved manual assessment, update each case's `status`, `observed_result`, `evidence_references`, and `server_side_confirmation` fields. Keep server confirmation as `unknown` unless independent authorized server-side evidence exists. The application validates that the plan contains all 14 required unique case IDs and allowed status values.
 
 ## 13. Launch the desktop workbench
 
