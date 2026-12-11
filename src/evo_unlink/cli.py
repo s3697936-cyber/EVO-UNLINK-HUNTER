@@ -12,6 +12,8 @@ from .provider_runtime import capability_matrix
 from .preflight import evaluate_preflight
 from .audit import append_audit_event, verify_audit_log
 from .evidence_receipt import create_receipt, verify_receipt
+from .security_matrix import build_security_plan, validate_security_plan
+from .cp_lab import run_cp_integrity_suite
 
 
 def write_json(data, output):
@@ -40,6 +42,15 @@ def build_parser():
 
     p = commands.add_parser("validate-scope")
     p.add_argument("scope_file")
+
+    p = commands.add_parser("security-plan", help="Generate a comprehensive multi-domain security assessment plan")
+    p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
+    p.add_argument("--out", default="evidence/security-plan.json")
+
+    p = commands.add_parser("validate-security-plan", help="Validate a comprehensive security plan")
+    p.add_argument("plan_file")
+
+    p = commands.add_parser("cp-lab", help="Run offline synthetic CP economy integrity tests; no network or live accounts")
 
     p = commands.add_parser("test-plan", help="Generate a 14-case manual assessment checklist")
     p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
@@ -153,6 +164,19 @@ def main():
         elif args.command == "validate-scope":
             data = scope.load_scope(args.scope_file)
             print(f"Scope valid: {data['case_id']} ({len(data['assets'])} asset(s))")
+        elif args.command == "security-plan":
+            data = scope.load_scope(args.scope)
+            aliases = [account["alias"] for account in data["accounts"]]
+            write_json(build_security_plan(data["case_id"], aliases), args.out)
+        elif args.command == "validate-security-plan":
+            data = json.loads(Path(args.plan_file).read_text(encoding="utf-8"))
+            result = validate_security_plan(data)
+            write_json(result, None)
+        elif args.command == "cp-lab":
+            result = run_cp_integrity_suite()
+            write_json(result, None)
+            if result["failed"]:
+                raise ValueError("One or more offline CP simulator checks failed.")
         elif args.command == "test-plan":
             data = scope.load_scope(args.scope)
             aliases = [account["alias"] for account in data["accounts"]]
