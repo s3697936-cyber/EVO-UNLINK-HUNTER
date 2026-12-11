@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evo-unlink-hunter"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local-first evidence toolkit for authorized Android account-link assessments"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,10 +13,11 @@ authors = [{ name = "EVØ | WILFER-X" }]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6"]
+dev = ["pytest>=8.0", "ruff>=0.6", "build>=1.2"]
 
 [project.scripts]
 evo-unlink = "evo_unlink.cli:main"
+evo-unlink-gui = "evo_unlink.gui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
