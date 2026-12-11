@@ -1,0 +1,26 @@
+# EVØ Assessment Companion for Android
+
+This is an offline Android companion for the desktop EVØ UNLINK HUNTER toolkit.
+
+## Features
+
+- Import a private scope JSON through Android's Storage Access Framework and validate the test-only flag, environment, scoped assets, owned account aliases, and safe activity allowlist.
+- Generate the same 14-case manual assessment checklist used by the Python workbench.
+- Calculate SHA-256 for a user-selected file using a streaming reader (up to 4 GiB) and export a hash record.
+- Save manual observations in app-private storage and export them through the Android document picker.
+
+## Build
+
+Requirements: Android Studio with Android SDK Platform 35 and JDK 17. Open this directory as a Gradle project and build the debug APK.
+
+The GitHub Actions workflow also builds the debug APK and publishes it as a workflow artifact.
+
+## Privacy and limits
+
+- The manifest intentionally declares no Internet permission.
+- No account login, Activision API calls, unlink operation, token/cookie/password collection, or app-private CODM data access is implemented.
+- The app reads only files the operator explicitly selects through the system document picker.
+- Observation records stay in the app's private storage until the operator explicitly exports them.
+- The test plan is manual. A generated plan, UI observation, or local hash does not prove server-side unlink state.
+
+This companion is not a substitute for the host CLI: it does not run ADB, JADX, APK split export, or host-side static analysis.
