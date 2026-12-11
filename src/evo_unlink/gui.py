@@ -179,12 +179,12 @@ class Workbench:
         if not target:
             return
         try:
-            with open(target, "w", encoding="utf-8", newline="\\n") as output:
+            with open(target, "w", encoding="utf-8", newline="\n") as output:
                 json.dump(plan, output, ensure_ascii=False, indent=2)
-                output.write("\\n")
+                output.write("\n")
             self._append(
-                f"Created provider work order: {target}\\n"
-                f"Providers: {len(plan['provider_work_orders'])}\\n"
+                f"Created provider work order: {target}\n"
+                f"Providers: {len(plan['provider_work_orders'])}\n"
                 "Manual operator handoff only; no account or network actions performed."
             )
             self.status.set("Provider work order saved")
