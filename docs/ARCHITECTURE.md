@@ -60,3 +60,14 @@ The work order intentionally defaults to `provider_action_executed=false`, `serv
 - `evidence_receipt.py` records and rechecks evidence file SHA-256 and size. It does not authenticate the origin of evidence or verify server state.
 
 No provider server API, trusted server-state oracle, or public-key trust registry is configured. Capability output reports these gaps explicitly. A future adapter must be based on an official, in-scope provider interface, have a separately reviewed threat model and tests, and use a trusted verification source. Do not infer an API from client traffic or undocumented routes.
+
+
+## Comprehensive security assessment matrix
+
+`security_matrix.py` defines twelve structured domains and generates a deterministic case plan for a validated test scope. It covers linking, authentication, sessions, authorization, API security, CP economy, device binding, client integrity, privacy, anti-tamper controls, resilience, and recovery. The plan is non-executing and records that no network request or account mutation has occurred.
+
+## Offline CP economy integrity lab
+
+`cp_lab.py` provides an in-memory ledger and synthetic HMAC-signed test receipts. Its automated checks cover receipt authenticity, duplicate transaction delivery, payload tampering, transaction-ID collisions, refund idempotency, and non-negative balances. The signing key is ephemeral and local. There is no network client or production adapter in this module. A passing test is evidence about the simulator only, not about CODM's live economy implementation.
+
+See [Comprehensive testing workflow](COMPREHENSIVE_TESTING.md) for execution and future staging integration requirements.
