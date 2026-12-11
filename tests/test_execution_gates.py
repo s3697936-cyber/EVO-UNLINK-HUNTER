@@ -25,12 +25,16 @@ def test_preflight_blocks_until_every_state_change_gate_is_explicit():
     assert result["status"] == "blocked_missing_approval_or_safety_prerequisites"
     assert result["automated_execution_allowed"] is False
     assert result["server_verification_available"] is False
-    assert len(result["missing_requirements"]) == 4
+    assert len(result["missing_requirements"]) == 6
 
 
 def test_preflight_ready_means_manual_review_only_not_automation():
     scope = base_scope()
     scope["allowed_activities"].append("provider_unlink_test")
+    scope["authorization_scope"] = {
+        "providers": ["activision", "facebook", "google", "apple", "game_center", "codm_game_link"],
+        "actions": ["unlink_test"],
+    }
     scope["change_authorized"] = True
     scope["rollback_plan"] = "Restore the saved test-account link using the official support-approved recovery procedure."
     scope["pre_change_state_evidence"] = ["evidence/baseline-screen.png"]
