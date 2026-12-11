@@ -28,7 +28,7 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Generate and validate a complete 14-case manual test plan, including case uniqueness, statuses, and evidence-reference shape.
 - Generate provider-aware unlink work orders for Activision, Facebook, Google, Apple, Game Center, and CODM in-game link settings; these are manual-only and do not perform account changes.
 - Launch an optional cross-platform Tkinter desktop workbench.
-- Use the native Android companion for offline scope validation, checklist export, file hashing, and manual observations.
+- Use the native Android companion for offline scope validation, checklist export, multi-provider work-order export, file hashing, and manual observations.
 - Generate JSON and HTML assessment reports.
 - Separate operator-declared server evidence from independently verified state.
 
