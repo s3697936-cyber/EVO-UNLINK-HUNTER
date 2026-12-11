@@ -13,6 +13,10 @@ The GitHub Actions workflow must pass on all four matrix targets:
 
 The workflow runs bytecode compilation, pytest, Ruff's critical error checks, wheel/source distribution builds, wheel installation, and the installed CLI version command.
 
+## Native Android build gate
+
+The Android companion workflow must build the debug APK with JDK 17, Android SDK Platform 35, and Gradle 8.9. The resulting APK is uploaded as a workflow artifact. This proves compilation only; it does not prove device compatibility or server-side behavior.
+
 ## Required local release checks
 
 From a clean checkout and a fresh virtual environment:
@@ -26,6 +30,10 @@ From a clean checkout and a fresh virtual environment:
 7. Run evo-unlink doctor.
 8. Validate a private test scope and generate a 14-case test plan.
 9. Open the GUI in a real graphical session; verify diagnostics, invalid-scope rejection, valid-scope acceptance, ADB no-device behavior, and test-plan saving.
+
+## Native Android device validation
+
+Install the debug artifact on a test device. Verify scope import rejects invalid/non-test files, accepts the supplied test-only example after its private reference is filled in, creates the 14-case plan, hashes a selected file correctly, and saves/exports observations. Verify the app has no Internet permission and does not request CODM app-private access.
 
 ## Physical Android validation
 
