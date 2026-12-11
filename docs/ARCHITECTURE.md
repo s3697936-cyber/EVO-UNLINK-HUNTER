@@ -49,3 +49,14 @@ The provider catalog distinguishes relationship types rather than pretending eve
 The `providers` command lists the catalog. `unlink-plan --provider multiple` creates a single manual work order containing provider-specific management guidance, constraints, and stop conditions. This plan does not execute provider actions. No undocumented endpoints, browser automation, credentials, or session artifacts are part of the implementation.
 
 The work order intentionally defaults to `provider_action_executed=false`, `server_state=unknown`, and `independently_verified=false`. A provider-side authorization revocation must not be conflated with the CODM account's server-side identity mapping.
+
+
+## Provider runtime, preflight, audit and evidence integrity
+
+- `provider_runtime.py` defines a typed adapter contract, but registers manual-only adapters only. No live adapter is enabled.
+- `preflight.py` checks the private test scope for a specific state-change authorization flag, a rollback plan, and baseline evidence references. A passing result permits human review only; it never enables automated execution.
+- `ProviderSimulator` is a deterministic test double. It cannot run outside `environment=test` with `simulation=true`, and always reports `SIMULATED_ONLY` with no state change and unknown server state.
+- `audit.py` maintains a local SHA-256 hash chain and rejects common secret/PII fields. It detects edits within the chain but is not signed, tamper-proof storage, or non-repudiation.
+- `evidence_receipt.py` records and rechecks evidence file SHA-256 and size. It does not authenticate the origin of evidence or verify server state.
+
+No provider server API, trusted server-state oracle, or public-key trust registry is configured. Capability output reports these gaps explicitly. A future adapter must be based on an official, in-scope provider interface, have a separately reviewed threat model and tests, and use a trusted verification source. Do not infer an API from client traffic or undocumented routes.
