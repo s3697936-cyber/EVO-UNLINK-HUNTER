@@ -28,7 +28,9 @@ def test_parser_exposes_existing_and_new_commands():
         if isinstance(action, cli.argparse._SubParsersAction)
     )
     for command in (
-        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "providers", "unlink-plan", "apk-inventory",
+        "doctor", "gui", "validate-scope", "test-plan", "validate-plan", "providers", "unlink-plan",
+        "capabilities", "preflight", "audit-event", "audit-verify", "evidence-receipt",
+        "verify-receipt", "apk-inventory",
         "jadx-decompile", "analyze-jadx", "adb-devices",
         "adb-export-codm-global", "analyze-har", "observe", "verify",
         "hash-evidence", "report",
@@ -129,3 +131,32 @@ def test_unlink_plan_command_rejects_non_test_scope(tmp_path, monkeypatch):
         cli.main()
     assert error.value.code == 2
     assert not output.exists()
+
+
+def test_capabilities_and_preflight_commands(tmp_path, monkeypatch):
+    scope_path = write_valid_scope(tmp_path)
+    output = tmp_path / "preflight.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["evo-unlink", "preflight", "--scope", str(scope_path), "--provider", "multiple", "--out", str(output)],
+    )
+    cli.main()
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["status"] == "blocked_missing_approval_or_safety_prerequisites"
+    assert result["automated_execution_allowed"] is False
+
+    monkeypatch.setattr("sys.argv", ["evo-unlink", "capabilities", "--provider", "multiple"])
+    cli.main()
+
+
+def test_audit_cli_append_and_verify(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "audit.jsonl"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["evo-unlink", "audit-event", "--case", "CLI-CASE", "--provider", "google",
+         "--event", "manual_observation", "--note", "Reviewed settings.", "--out", str(path)],
+    )
+    cli.main()
+    monkeypatch.setattr("sys.argv", ["evo-unlink", "audit-verify", str(path)])
+    cli.main()
+    assert '"valid": true' in capsys.readouterr().out
