@@ -102,3 +102,16 @@ def test_evidence_receipt_checks_integrity_but_not_authenticity(tmp_path):
     result = verify_receipt(receipt, evidence_dir)
     assert result["valid"] is False
     assert result["server_state_verified"] is False
+
+
+def test_preflight_rejects_unconfirmed_owner_and_duplicate_aliases():
+    from evo_unlink.preflight import evaluate_preflight
+
+    data = base_scope()
+    data["accounts"][0]["owner_confirmed"] = False
+    with pytest.raises(ValueError, match="owner-confirmed"):
+        evaluate_preflight(data, "multiple")
+    data = base_scope()
+    data["accounts"].append({"alias": " TEST-ACCOUNT ", "owner_confirmed": True})
+    with pytest.raises(ValueError, match="unique"):
+        evaluate_preflight(data, "multiple")
