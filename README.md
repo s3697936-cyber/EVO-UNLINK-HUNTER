@@ -64,7 +64,7 @@ Start from `config/codm-global-test.example.json` and follow `docs/TEST_PLAN_COD
 8. Launch the desktop workbench: `evo-unlink gui`
 9. Discover devices: `evo-unlink adb-devices --package com.activision.callofduty.shooter --out evidence/android-devices.json`
 10. Export installed CODM Global APK splits from one selected device using `adb-export-codm-global`.
-11. Inventory and decompile APKs, then analyze the completed JADX output.
+11. Inventory and decompile APKs, then run the complete pipeline with `evo-unlink analyze-apk path\\to\\base.apk --out-dir analysis\\codm-global --out analysis\\codm-global\\assessment.json`.
 12. Run `evo-unlink capabilities --provider multiple` and `evo-unlink preflight --scope scope.json --provider multiple`.
 13. Record observations, create evidence receipts, append audit events, verify the audit chain, hash evidence, and generate the report.
 
@@ -82,3 +82,18 @@ The desktop UI is a Python/Tkinter front-end. A separate native Android companio
 
 Use only test accounts you control and assets explicitly in scope. Never commit APKs, JADX output, HAR/PCAP captures, secrets, evidence, or reports. See `docs/SAFETY.md` and `docs/ARCHITECTURE.md`.
 \n\n## Comprehensive security plan\n\n`evo-unlink security-plan --scope scope.json` generates a structured 12-domain assessment plan covering account linking, authentication, sessions, authorization, API security, CP economy, device binding, Android client integrity, privacy, tamper-resistance, resilience, and account recovery. Validate it with `evo-unlink validate-security-plan evidence/security-plan.json`.\n\n## Offline CP economy lab\n\n`evo-unlink cp-lab` runs seven automated invariants against a local in-memory ledger: synthetic receipt validation, duplicate transaction handling, altered amount rejection, forged signature rejection, transaction-ID collision rejection, refund idempotency, and non-negative balances. Receipts are signed with an ephemeral local key. No network requests, live accounts, payment provider, or live CP balance are involved. Passing these tests validates the simulator only, not CODM's production implementation.\n
+
+## One-command APK assessment
+
+`evo-unlink analyze-apk path/to/base.apk --out-dir analysis/codm-global --out analysis/codm-global/assessment.json` runs APK hashing/inventory, JADX decompilation, and static manifest/source inventory in one workflow. It refuses to overwrite an existing output directory. The report includes package/version, permissions, exported components, intent-filter/deep-link metadata, application security flags, and review indicators. The APK is never executed and no account or network operation is performed.
+
+## Windows first run
+
+From the repository root in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\run-windows.ps1 gui
+```
+
+The setup script creates a project-local virtual environment and installs the package and development tests. ADB and JADX remain optional external tools; the diagnostics command reports whether they are available.
