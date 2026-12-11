@@ -60,3 +60,6 @@ The current `ManualOnlyAdapter.execute()` deliberately raises an error. The simu
 ## Current hard blocker
 
 COD Mobile Help currently says the in-game Activision account link cannot be unlinked through the documented flow. The project therefore marks that relationship as not documented as supported and routes it to official support. Do not attempt to bypass the documented restriction or infer unlinkability from a provider permission being revoked.
+
+
+The scope must also contain an `authorization_scope` object listing the exact provider IDs and actions explicitly covered by the authorization. For `--provider multiple`, all six IDs must be covered individually: `activision`, `facebook`, `google`, `apple`, `game_center`, and `codm_game_link`. The `actions` list must include `unlink_test`. Approval for one provider must not be assumed to cover another provider's identity system.
