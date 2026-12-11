@@ -65,3 +65,10 @@ evo-unlink jadx-decompile /path/to/test.apk --out-dir analysis/jadx
 ```
 
 The APK is not executed, patched, or repackaged. JADX output may contain proprietary application code; do not upload it to a public repository or share it outside the approved assessment scope.
+
+
+## Native Android companion
+
+The offline Android app is maintained separately in android-companion/. Build it with Android Studio, Android SDK Platform 35, and JDK 17. It supports strict scope import/validation, manual test-plan export, SHA-256 hashing of explicitly selected files, and local observation notes. It has no Internet permission and does not access CODM private app data or perform unlink operations.
+
+See android-companion/README.md for the companion-specific details.
