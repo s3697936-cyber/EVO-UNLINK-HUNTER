@@ -350,3 +350,36 @@ The generated work order is deliberately manual-only. It does not automate sign-
 
 
 On Android, import and validate the same private test-only scope, then choose **Generate multi-provider unlink work order (manual only)**. The app exports the six-provider catalog and the same explicit non-execution / unknown-state guardrails. It does not perform the unlink.
+
+
+## Preflight, capability checks, audit trail, and evidence receipts
+
+First inspect the operations actually documented for each provider:
+
+`evo-unlink capabilities --provider multiple`
+
+Check whether the private test scope contains the required explicit approvals and rollback material:
+
+`evo-unlink preflight --scope scope.json --provider multiple --out evidence/preflight.json`
+
+The preflight intentionally remains blocked until the scope includes all of the following: a private authorization reference, `provider_unlink_test` in the activity allowlist, `change_authorized: true`, a written rollback plan, and references to pre-change baseline evidence. A passing preflight means only that these local scope gates are present; it does not grant provider authorization or enable automation.
+
+Append a redacted local audit event:
+
+`evo-unlink audit-event --case CASE-1 --provider google --event manual_observation --note "Reviewed provider settings; no game unlink confirmation."`
+
+Verify the local hash chain:
+
+`evo-unlink audit-verify evidence/audit.jsonl`
+
+Create a receipt for a selected evidence file:
+
+`evo-unlink evidence-receipt evidence/support-note.txt --case CASE-1 --provider activision --account-alias TEST-ALIAS --relationship platform_account_unlink --source-kind official_support`
+
+Recheck it later:
+
+`evo-unlink verify-receipt evidence/evidence-receipt.json --evidence-dir evidence`
+
+A receipt confirms only that the file bytes still match the recorded SHA-256 and size. The audit chain detects accidental or unsophisticated edits but is not a digital signature or non-repudiation system. Neither feature authenticates the source or proves server-side unlinking.
+
+The simulator is test-only and always returns `SIMULATED_ONLY`, `provider_action_executed=false`, and `server_state=unknown`. It cannot be used as a real provider action.
