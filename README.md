@@ -26,13 +26,13 @@ This is an evidence and analysis workbench. It does not implement authentication
 - Optionally check whether a specified Android package is installed and record version metadata.
 - Export only CODM Global installed base/split APK files from one explicitly selected device.
 - Record timestamped observations and hash evidence without following symlinks outside the evidence directory.
-- Generate and validate a complete 14-case manual test plan, including case uniqueness, statuses, and evidence-reference shape.
+- Generate and validate a 14-case unlink checklist and a comprehensive 12-domain security assessment plan.
 - Generate provider-aware unlink work orders and a provider capability matrix; live provider adapters remain disabled until official, reviewed interfaces exist.
 - Run a preflight gate that requires explicit state-change approval, rollback plan, and baseline evidence before a human may review an active test.
 - Record a local hash-chained audit trail and create SHA-256 evidence receipts without claiming source authenticity or server-state verification.
 - Launch an optional cross-platform Tkinter desktop workbench.
 - Use the native Android companion for offline scope validation, checklist export, multi-provider work-order export, file hashing, and manual observations.
-- Generate JSON and HTML assessment reports.
+- Run a seven-check offline CP economy simulator covering synthetic receipt integrity, duplicate delivery, tampering, refund idempotency, and balance invariants.\n- Generate JSON and HTML assessment reports.
 - Separate operator-declared server evidence from independently verified state.
 
 ## Target profile
@@ -76,8 +76,9 @@ Logout, cache clearing, UI changes, or a missing button are not proof of unlinki
 
 ## Current limitations
 
-The desktop UI is a Python/Tkinter front-end. A separate native Android companion now supports offline evidence workflows, but it is not an ADB host or a native unlink client. The 14-case test plan is a structured manual checklist, not an automated test against Activision. The repository has no verified CODM server API integration or unlink operation; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
+The desktop UI is a Python/Tkinter front-end. A separate native Android companion now supports offline evidence workflows, but it is not an ADB host or a native unlink client. The unlink checklist and multi-domain plan are assessment plans, not automated tests against Activision. The CP lab is a local in-memory simulator using synthetic receipts; it does not contact CODM, payment providers, or live CP balances. The repository has no verified CODM server API integration or unlink operation; no public documented unlink API is assumed. It does not claim unlinking is technically possible.
 
 ## Security
 
 Use only test accounts you control and assets explicitly in scope. Never commit APKs, JADX output, HAR/PCAP captures, secrets, evidence, or reports. See `docs/SAFETY.md` and `docs/ARCHITECTURE.md`.
+\n\n## Comprehensive security plan\n\n`evo-unlink security-plan --scope scope.json` generates a structured 12-domain assessment plan covering account linking, authentication, sessions, authorization, API security, CP economy, device binding, Android client integrity, privacy, tamper-resistance, resilience, and account recovery. Validate it with `evo-unlink validate-security-plan evidence/security-plan.json`.\n\n## Offline CP economy lab\n\n`evo-unlink cp-lab` runs seven automated invariants against a local in-memory ledger: synthetic receipt validation, duplicate transaction handling, altered amount rejection, forged signature rejection, transaction-ID collision rejection, refund idempotency, and non-negative balances. Receipts are signed with an ephemeral local key. No network requests, live accounts, payment provider, or live CP balance are involved. Passing these tests validates the simulator only, not CODM's production implementation.\n
