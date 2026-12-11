@@ -281,7 +281,24 @@ evo-unlink gui
 
 The GUI provides diagnostics, strict scope validation, read-only ADB inventory, and test-plan generation. It requires a graphical desktop session. On Debian/Kali/Ubuntu, install Tk support with `sudo apt install python3-tk`. If no graphical display is available, use the CLI commands instead.
 
-## 14. Troubleshooting
+## 14. Native Android companion
+
+The separate Android project is in the android-companion directory. It is an offline companion for field notes and evidence integrity; it does not control CODM or perform unlink actions.
+
+Build it with Android Studio:
+
+1. Install Android Studio, Android SDK Platform 35, and JDK 17.
+2. Open the android-companion directory as a Gradle project.
+3. Sync the project and select Build → Build Bundle(s) / APK(s) → Build APK(s).
+4. Install the generated debug APK on a test device.
+5. Import the same private scope.json through the system document picker.
+6. Generate the 14-case plan, hash files selected by you, or save manual observations locally.
+
+The app declares no Internet permission and reads only files you explicitly select. Observation logs remain in app-private storage until you export them. It does not read CODM private app data, use ADB, or contact Activision.
+
+The GitHub Actions workflow also builds a debug APK and uploads it as an artifact when the Android project changes. This build artifact is for testing; it is not a production-signed release.
+
+## 15. Troubleshooting
 
 - **`py` or `python` not found (Windows):** reinstall Python 3.11+ and enable PATH, then open a new terminal. Try `py -3 --version`.
 - **`pip` missing:** run pip through the selected interpreter, e.g. `.venv\Scripts\python.exe -m pip --version` or `python -m pip --version`.
@@ -294,7 +311,7 @@ The GUI provides diagnostics, strict scope validation, read-only ADB inventory, 
 - **Scope validation fails:** inspect `scope.json`; preserve the test-only flag and restrictions. Never bypass validation.
 - **Emulator cannot run CODM:** use a physical Android test device; emulator support is not guaranteed.
 
-## 15. What to share with a teammate or ChatGPT
+## 16. What to share with a teammate or ChatGPT
 
 Share the public repository URL and this guide. Do **not** share:
 - Authorization emails/letters or confidential case references.
@@ -304,6 +321,6 @@ Share the public repository URL and this guide. Do **not** share:
 
 A teammate should clone the repository and follow this guide from section 1. They should create their own private scope file and use only their own authorized test setup.
 
-## 16. Current project status
+## 17. Current project status
 
 Passing automated tests and package builds show that the Python project installs and its tested code paths pass CI. They do not prove compatibility with every phone, Android build, emulator, or CODM release. No Activision server-side unlink API integration or unlink action is implemented in this version.
