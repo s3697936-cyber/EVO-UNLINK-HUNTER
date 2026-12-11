@@ -44,7 +44,7 @@ def build_parser():
     p = commands.add_parser("validate-plan", help="Validate a completed 14-case test-plan JSON")
     p.add_argument("plan_file")
 
-    p = commands.add_parser("providers", help="List supported account-link provider categories and limitations")
+    commands.add_parser("providers", help="List supported account-link provider categories and limitations")
     p = commands.add_parser("unlink-plan", help="Generate a provider-aware manual unlink work order; performs no account changes")
     p.add_argument("--scope", required=True, help="Validated private test-only scope JSON")
     p.add_argument("--provider", required=True, choices=["multiple", "activision", "facebook", "google", "apple", "game_center", "codm_game_link"])
