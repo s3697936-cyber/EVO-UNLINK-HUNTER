@@ -15,6 +15,7 @@ _CLASS_RE = re.compile(
 )
 _MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 _MAX_SOURCE_FILES = 100_000
+_MAX_TOTAL_SOURCE_BYTES = 256 * 1024 * 1024
 
 
 def _android_attr(element, name):
@@ -90,6 +91,7 @@ def analyze_jadx_output(output_dir):
     manifest = _manifest_path(root)
     source_root = root / "sources"
     source_files = []
+    total_source_bytes = 0
     if source_root.exists():
         if source_root.is_symlink() or not source_root.is_dir():
             raise ValueError("JADX sources path must be a real directory, not a symlink.")
@@ -103,6 +105,10 @@ def analyze_jadx_output(output_dir):
                 continue
             if len(source_files) >= _MAX_SOURCE_FILES:
                 raise ValueError("JADX output exceeds the 100,000 source-file safety limit.")
+            file_size = path.stat().st_size
+            total_source_bytes += file_size
+            if total_source_bytes > _MAX_TOTAL_SOURCE_BYTES:
+                raise ValueError("JADX source inventory exceeds the 256 MiB aggregate safety limit.")
             source_files.append(path)
     class_names = set()
     for path in source_files:
@@ -118,6 +124,7 @@ def analyze_jadx_output(output_dir):
         "read_only": True,
         "app": _parse_manifest(manifest),
         "source_file_count": len(source_files),
+        "source_bytes_scanned": total_source_bytes,
         "declared_class_name_count": len(class_names),
         "declared_class_names_sample": sorted(class_names)[:200],
         "limitations": [
